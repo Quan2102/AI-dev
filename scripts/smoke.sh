@@ -23,7 +23,7 @@ check() {
 status() { curl --silent --output /dev/null --max-time 20 --write-out '%{http_code}' "$@" || true; }
 has_status() { local want=$1; shift; [ "$(status "$@")" = "$want" ]; }
 header() { curl --silent --max-time 20 --dump-header - --output /dev/null "$@" | tr -d '\r'; }
-has_header() { local pattern=$1; shift; header "$@" | grep -iqE "$pattern"; }
+has_header() { local pattern=$1; shift; header "$@" | grep -iE "$pattern" >/dev/null; }
 lacks_header() { ! has_header "$@"; }
 
 # A free host may need a minute to wake up. Measure the cold start separately.
