@@ -57,6 +57,12 @@ class Settings(BaseSettings):
                 return "postgresql+psycopg://" + value.removeprefix(prefix)
         return value
 
+    @field_validator("supabase_url", "supabase_jwt_issuer", "supabase_jwt_audience")
+    @classmethod
+    def trim_pasted_value(cls, value: str) -> str:
+        """The issuer must equal the one in the token, which has no slash at the end."""
+        return value.strip().rstrip("/")
+
     @property
     def is_live(self) -> bool:
         return self.app_env in LIVE_ENVIRONMENTS

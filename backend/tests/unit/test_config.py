@@ -41,6 +41,21 @@ def test_complete_cloud_configuration_is_accepted():
     assert settings.cors_origin_list == ["https://app.example.com"]
 
 
+def test_a_pasted_slash_or_space_does_not_break_sign_in():
+    """Supabase issues tokens without the slash, so the API would reject every session."""
+    settings = make(
+        **CLOUD
+        | {
+            "supabase_url": "https://project.supabase.co/ ",
+            "supabase_jwt_issuer": " https://project.supabase.co/auth/v1/",
+            "supabase_jwt_audience": "authenticated ",
+        }
+    )
+    assert settings.supabase_url == "https://project.supabase.co"
+    assert settings.supabase_jwt_issuer == "https://project.supabase.co/auth/v1"
+    assert settings.supabase_jwt_audience == "authenticated"
+
+
 @pytest.mark.parametrize("env", ["staging", "production"])
 @pytest.mark.parametrize(
     "override", [{"auth_adapter": "demo"}, {"storage_adapter": "local"}, {"ai_provider": "mock"}]
