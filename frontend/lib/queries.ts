@@ -1,6 +1,20 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { api } from "./api";
-import type { Page, Passage, Profile, QueuedDocument, StudyDocument, Workspace } from "./types";
+import type {
+  Conversation,
+  Message,
+  Page,
+  Passage,
+  Profile,
+  QueuedDocument,
+  StudyDocument,
+  Workspace,
+} from "./types";
 import { uploadDocument } from "./upload";
 
 export const keys = {
@@ -9,6 +23,8 @@ export const keys = {
   workspace: (id: string) => ["workspaces", id] as const,
   documents: (workspaceId: string) => ["documents", "in", workspaceId] as const,
   document: (id: string) => ["documents", id] as const,
+  conversations: (workspaceId: string) => ["conversations", workspaceId] as const,
+  messages: (conversationId: string) => ["messages", conversationId] as const,
 };
 
 /** Pilot limits keep every list under one page of 50. */
@@ -114,3 +130,50 @@ export const useDeleteDocument = () =>
 
 export const sourceLink = (id: string) =>
   api<{ url: string; expires_at: string }>(`/documents/${id}/source`);
+
+export const useConversations = (workspaceId: string) =>
+  useQuery({
+    queryKey: keys.conversations(workspaceId),
+    queryFn: async () =>
+      (await api<Page<Conversation>>(`/workspaces/${workspaceId}/conversations${all}`)).items,
+  });
+
+/** Pages arrive newest first. `data` is one list in reading order. */
+export const useMessages = (conversationId: string | null) =>
+  useInfiniteQuery({
+    queryKey: keys.messages(conversationId ?? ""),
+    queryFn: ({ pageParam }) =>
+      api<Page<Message>>(
+        `/conversations/${conversationId}/messages?limit=20${
+          pageParam && `&cursor=${encodeURIComponent(pageParam)}`
+        }`,
+      ),
+    initialPageParam: "",
+    getNextPageParam: ({ next_cursor }) => next_cursor,
+    select: ({ pages }) => pages.flatMap(({ items }) => items).reverse(),
+    enabled: conversationId !== null,
+  });
+
+/** Create the conversation on the first question, so empty ones are never stored. */
+export function useAsk(workspaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { conversationId: string | null; text: string }) => {
+      const id =
+        input.conversationId ??
+        (
+          await api<Conversation>(`/workspaces/${workspaceId}/conversations`, {
+            method: "POST",
+            json: {},
+          })
+        ).id;
+      await api(`/conversations/${id}/messages`, { method: "POST", json: { text: input.text } });
+      return id;
+    },
+    onSuccess: (id) =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: keys.messages(id) }),
+        client.invalidateQueries({ queryKey: keys.conversations(workspaceId) }),
+      ]),
+  });
+}

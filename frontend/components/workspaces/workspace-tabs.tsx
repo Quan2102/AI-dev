@@ -4,11 +4,12 @@ import Link from "next/link";
 import { type MessageKey, useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export type WorkspaceTab = "overview" | "documents";
+export type WorkspaceTab = "overview" | "documents" | "chat";
 
 const TABS: { id: WorkspaceTab; label: MessageKey; href: (id: string) => string }[] = [
   { id: "overview", label: "tab.overview", href: (id) => `/workspace/?id=${id}` },
   { id: "documents", label: "tab.documents", href: (id) => `/workspace/?id=${id}&tab=documents` },
+  { id: "chat", label: "tab.chat", href: (id) => `/chat/?workspace=${id}` },
 ];
 
 type Props = { workspaceId: string; current: WorkspaceTab };

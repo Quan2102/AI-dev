@@ -31,3 +31,30 @@ export type Passage = {
 };
 
 export type QueuedDocument = { document: StudyDocument; job_id: string };
+
+export type Citation = {
+  number: number;
+  chunk_id: string;
+  document_id: string;
+  filename: string;
+  page_start: number | null;
+  page_end: number | null;
+  section: string | null;
+  quote: string;
+};
+
+export type Conversation = {
+  id: string;
+  workspace_id: string;
+  title: string;
+  created_at: string;
+};
+
+export type Message = {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  status: "answered" | "abstained" | "source_deleted";
+  created_at: string;
+  citations: Citation[];
+};

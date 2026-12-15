@@ -155,6 +155,28 @@ export const vi = {
   "reader.hint": "Phần chữ StudyFlow đọc được. Mọi câu trả lời đều dựa vào đây.",
   "reader.page": "Trang {page}",
   "error.empty_text": "Tài liệu này không có chữ để đọc.",
+
+  "tab.chat": "Hỏi đáp",
+  "source.open": "Xem trong tài liệu",
+  "chat.question": "Câu hỏi của bạn",
+  "chat.placeholder": "Hỏi về tài liệu trong không gian này",
+  "chat.hint": "Enter để gửi, Shift + Enter để xuống dòng.",
+  "chat.send": "Gửi",
+  "chat.youAsked": "Bạn hỏi:",
+  "chat.searching": "Đang tìm trong tài liệu của bạn",
+  "chat.start": "Hỏi bất cứ điều gì có trong tài liệu. Mỗi ý trả lời đều kèm số để mở nguồn.",
+  "chat.abstained": "Tài liệu trong không gian này không có đủ thông tin để trả lời.",
+  "chat.abstainedHint": "Thử dùng từ ngữ có trong tài liệu, hoặc tải thêm tài liệu liên quan.",
+  "chat.sourceDeleted": "Câu trả lời này đã được gỡ vì nguồn của nó không còn.",
+  "chat.conversation": "Cuộc trò chuyện",
+  "chat.new": "Cuộc trò chuyện mới",
+  "chat.untitled": "Chưa có tên",
+  "chat.older": "Xem tin nhắn cũ hơn",
+  "chat.upload": "Tải tài liệu lên",
+  "chat.noDocuments": "Cần ít nhất một tài liệu để hỏi đáp.",
+  "chat.notReady": "Tài liệu chưa sẵn sàng. Trang này sẽ tự cập nhật khi xử lý xong.",
+  "error.no_ready_documents": "Chưa có tài liệu nào sẵn sàng trong không gian này.",
+  "error.ai_invalid_output": "AI trả về kết quả không dùng được. Hãy thử lại.",
 } as const;
 
 export type MessageKey = keyof typeof vi;
