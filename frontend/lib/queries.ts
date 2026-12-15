@@ -96,8 +96,13 @@ export const isPending = ({ status }: StudyDocument) =>
 export const useDocuments = (workspaceId: string) =>
   useQuery({
     queryKey: keys.documents(workspaceId),
-    queryFn: async () =>
-      (await api<Page<StudyDocument>>(`/workspaces/${workspaceId}/documents${all}`)).items,
+    queryFn: async ({ client, queryKey }) => {
+      const before = client.getQueryData<StudyDocument[]>(queryKey);
+      const { items } = await api<Page<StudyDocument>>(`/workspaces/${workspaceId}/documents${all}`);
+      // A processed document brings new topics, and with them new suggestions.
+      if (before?.some(isPending)) void client.invalidateQueries({ queryKey: ["learning"] });
+      return items;
+    },
     refetchInterval: ({ state }) => (state.data?.some(isPending) ? POLL_MS : false),
   });
 
@@ -294,4 +299,36 @@ export const useRecommendations = (workspaceId: string) =>
     queryKey: keys.recommendations(workspaceId),
     queryFn: async () =>
       (await api<{ items: Recommendation[] }>(`/workspaces/${workspaceId}/recommendations`)).items,
+  });
+
+export type Study = {
+  workspace: Workspace;
+  documents: StudyDocument[];
+  mastery: TopicMastery[];
+  recommendations: Recommendation[];
+  quizzes: Quiz[];
+};
+
+/** Everything the dashboard shows, loaded together, so it is never half true. */
+export const useStudies = (workspaces: Workspace[]) =>
+  useQuery({
+    queryKey: ["studies", workspaces.map(({ id }) => id)],
+    enabled: workspaces.length > 0,
+    refetchOnMount: "always",
+    queryFn: () =>
+      Promise.all(
+        workspaces.map(async (workspace): Promise<Study> => {
+          const load = async <Item>(path: string) =>
+            (await api<{ items: Item[] }>(`/workspaces/${workspace.id}/${path}`)).items;
+          const [documents, mastery, recommendations, quizzes] = await Promise.all([
+            load<StudyDocument>(`documents${all}`),
+            load<TopicMastery>("mastery"),
+            load<Recommendation>("recommendations"),
+            load<Quiz>(`quizzes${all}`),
+          ]);
+          return { workspace, documents, mastery, recommendations, quizzes };
+        }),
+      ),
+    refetchInterval: ({ state }) =>
+      state.data?.some(({ documents }) => documents.some(isPending)) ? POLL_MS : false,
   });

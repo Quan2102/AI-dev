@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Menu, Shapes } from "lucide-react";
+import { CalendarCheck, ChartLine, LogOut, Menu, Shapes } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
@@ -19,12 +19,14 @@ import { cn } from "@/lib/utils";
 type NavItem = { href: string; label: MessageKey; icon: typeof Menu; also?: string[] };
 
 const NAV: NavItem[] = [
+  { href: "/dashboard/", label: "nav.dashboard", icon: CalendarCheck },
   {
     href: "/workspaces/",
     label: "nav.workspaces",
     icon: Shapes,
     also: ["/workspace/", "/document/", "/chat/", "/summary/", "/quiz/", "/results/"],
   },
+  { href: "/analytics/", label: "nav.analytics", icon: ChartLine },
 ];
 
 function Navigation({ onNavigate }: { onNavigate?: () => void }) {

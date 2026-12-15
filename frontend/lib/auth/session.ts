@@ -6,7 +6,7 @@ export type Session = { access_token: string; expires_at: string };
 
 const KEY = "sf-session";
 export const SESSION_CHANGED = "sf-session-changed";
-export const HOME = "/workspaces/";
+export const HOME = "/dashboard/";
 
 export function readSession(): Session | null {
   try {
