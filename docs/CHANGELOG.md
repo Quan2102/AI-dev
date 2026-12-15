@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Data notice with consent, export of all data (F12).
 - Daily AI limits per learner and in total; repeated requests are not charged twice (F13).
 - Local demo with Docker Compose, required CI checks and a deployment workflow that needs approval.
+- Reproducible source package with checksums (`scripts/package.sh`).
 
 ### Known limitations
 
