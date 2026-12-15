@@ -38,6 +38,25 @@ def test_the_labeled_set_has_the_required_size_and_real_evidence():
             assert case.evidence in text, case.question
 
 
+def test_a_sample_is_fixed_spread_out_and_keeps_both_kinds():
+    cases = evaluate.load_cases()
+    sample = evaluate.take_sample(cases, 15)
+    assert sample == evaluate.take_sample(cases, 15)
+    assert Counter(case.answerable for case in sample) == {True: 11, False: 4}
+    assert {case.document for case in sample if case.answerable} == {
+        case.document for case in cases if case.answerable
+    }
+    assert evaluate.take_sample(cases, 70) == cases
+
+
+def test_a_perfect_sample_is_still_incomplete():
+    items = [chat(number) for number in range(11)]
+    items += [chat(number, answerable=False, answered=False) for number in range(11, 15)]
+    result = evaluate.score(items, {f"q{number}": "y" for number in range(11)})
+    assert result["grounded_answers"]["result"] == "INCOMPLETE"
+    assert result["correct_abstentions"]["result"] == "INCOMPLETE"
+
+
 def test_missing_labels_are_incomplete_and_never_a_pass():
     result = evaluate.score([chat(number) for number in range(50)], {})
     assert result["grounded_answers"]["result"] == "INCOMPLETE"

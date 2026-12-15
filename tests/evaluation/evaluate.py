@@ -50,6 +50,17 @@ def load_cases() -> list[Case]:
     ]
 
 
+def take_sample(cases: list[Case], size: int) -> list[Case]:
+    """Spread a smaller run over both kinds of question, the same way every time."""
+    answerable = [case for case in cases if case.answerable]
+    outside = [case for case in cases if not case.answerable]
+    first = round(size * len(answerable) / len(cases))
+    chosen = []
+    for group, count in ((answerable, first), (outside, size - first)):
+        chosen += [group[(2 * index + 1) * len(group) // (2 * count)] for index in range(count)]
+    return chosen
+
+
 def percentile(values: list[float], share: float) -> float | None:
     """Nearest rank, which never invents a value between two measurements."""
     if not values:
@@ -282,7 +293,7 @@ def check_adaptation(session: Session) -> dict[str, Any]:
     }
 
 
-def run(folder: Path, delay: float) -> None:
+def run(folder: Path, delay: float, questions: int, quizzes: int) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     items = read_items(folder)
     done = {item["id"] for item in items}
@@ -301,14 +312,14 @@ def run(folder: Path, delay: float) -> None:
         print(new[0]["id"], flush=True)
         time.sleep(delay)
 
-    for case in load_cases():
+    for case in take_sample(load_cases(), questions):
         if case.id not in done:
             store([ask(session, case)])
     topics = [
         item["topic"]
         for item in session.call("GET", f"/workspaces/{session.workspace}/mastery")["items"]
     ]
-    for number in range(1, QUIZZES + 1):
+    for number in range(1, quizzes + 1):
         if f"z{number:02}-1" not in done:
             store(review_quiz(session, number, topics))
     adaptation = json.dumps(check_adaptation(session), ensure_ascii=False)
@@ -341,9 +352,18 @@ def main() -> None:
     parser.add_argument("command", choices=["run", "score"])
     parser.add_argument("folder", type=Path)
     parser.add_argument("--delay", type=float, default=0, help="seconds between provider requests")
+    parser.add_argument("--questions", type=int, default=70, help="smaller runs stay INCOMPLETE")
+    parser.add_argument("--quizzes", type=int, default=QUIZZES)
     arguments = parser.parse_args()
+    if not (0 < arguments.questions <= 70 and 0 <= arguments.quizzes <= QUIZZES):
+        parser.error("use 1 to 70 questions and 0 to 10 quizzes")
     if arguments.command == "run":
-        run(arguments.folder.resolve(), arguments.delay)
+        run(
+            arguments.folder.resolve(),
+            arguments.delay,
+            arguments.questions,
+            arguments.quizzes,
+        )
     sys.stdout.reconfigure(encoding="utf-8")
     print(json.dumps(report(arguments.folder), ensure_ascii=False, indent=2))
 
