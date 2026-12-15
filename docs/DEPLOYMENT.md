@@ -24,6 +24,15 @@ docker compose exec -T db pg_dump -U studyflow -Fc studyflow > studyflow.dump
 docker run --rm -v studyflow_demo-data:/data:ro -v "$PWD":/backup alpine tar czf /backup/demo-data.tgz -C /data .
 ```
 
+**Restore** into an empty stack, after `docker compose up`:
+
+```bash
+docker compose stop backend
+docker compose exec -T db pg_restore -U studyflow -d studyflow --clean --if-exists --no-owner < studyflow.dump
+docker run --rm -v studyflow_demo-data:/data -v "$PWD":/backup alpine tar xzf /backup/demo-data.tgz -C /data
+docker compose start backend
+```
+
 **Delete all local data.** This cannot be undone: `docker compose down --volumes`
 
 ## Cloud: one-time setup
@@ -31,7 +40,7 @@ docker run --rm -v studyflow_demo-data:/data:ro -v "$PWD":/backup alpine tar czf
 Target: Supabase (database, auth, files), Render (API), Vercel (frontend). Check current limits and terms in [`HOSTING_CHECK.md`](HOSTING_CHECK.md) first, and enable no paid plan without owner approval.
 
 1. **Supabase.** Create the project. Enable the `vector` extension. Create a *private* bucket named `documents`. Under Auth, keep email confirmation on, set the site URL to the Vercel address and allow only `<app>/reset/` as a redirect. Use asymmetric JWT signing keys; the API rejects the legacy shared secret.
-2. **Gemini.** Create a key in an eligible project. Verify model IDs and the 768-dimension output with one small request, then set global limits below the project's real quota.
+2. **Gemini.** Create a key in an eligible project. Verify model IDs and the 768-dimension output with one small request, then set the global limits below **half** of the daily limits shown in AI Studio. Use `gemini-embedding-001`. [`HOSTING_CHECK.md`](HOSTING_CHECK.md) explains both rules.
 3. **Render.** Create a Docker web service from `backend/`, with one instance, health path `/health/live` and auto-deploy **off**. Enter the backend variables from `.env.example` with `APP_ENV=production`, `AUTH_ADAPTER=supabase`, `STORAGE_ADAPTER=supabase`, `AI_PROVIDER=gemini` and `CORS_ORIGINS=<app origin>`.
 4. **Vercel.** Create an empty project and leave Git auto-deploy disconnected.
 5. **GitHub.** Create the `production` environment, add a required reviewer, and set:
