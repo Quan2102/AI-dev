@@ -6,11 +6,15 @@ import {
 } from "@tanstack/react-query";
 import { api } from "./api";
 import type {
+  Attempt,
   Conversation,
   Message,
   Page,
   Passage,
   Profile,
+  Quiz,
+  Difficulty,
+  QuestionType,
   QueuedDocument,
   StudyDocument,
   Summary,
@@ -26,6 +30,8 @@ export const keys = {
   documents: (workspaceId: string) => ["documents", "in", workspaceId] as const,
   document: (id: string) => ["documents", id] as const,
   conversations: (workspaceId: string) => ["conversations", workspaceId] as const,
+  quizzes: (workspaceId: string) => ["quizzes", workspaceId] as const,
+  attempt: (id: string) => ["attempts", id] as const,
   messages: (conversationId: string) => ["messages", conversationId] as const,
 };
 
@@ -144,8 +150,17 @@ export const useRetryDocument = () =>
     api<QueuedDocument>(`/documents/${id}/retry`, { method: "POST" }),
   );
 
-export const useDeleteDocument = () =>
-  useDocumentMutation((id: string) => api<void>(`/documents/${id}`, { method: "DELETE" }));
+/** Answers, quizzes and topics that relied on the document disappear with it. */
+export function useDeleteDocument() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api<void>(`/documents/${id}`, { method: "DELETE" }),
+    onSuccess: (_result, id) => {
+      client.removeQueries({ queryKey: keys.document(id) });
+      return client.invalidateQueries();
+    },
+  });
+}
 
 export const sourceLink = (id: string) =>
   api<{ url: string; expires_at: string }>(`/documents/${id}/source`);
@@ -194,5 +209,68 @@ export function useAsk(workspaceId: string) {
         client.invalidateQueries({ queryKey: keys.messages(id) }),
         client.invalidateQueries({ queryKey: keys.conversations(workspaceId) }),
       ]),
+  });
+}
+
+export const useQuizzes = (workspaceId: string) =>
+  useQuery({
+    queryKey: keys.quizzes(workspaceId),
+    queryFn: async () =>
+      (await api<Page<Quiz>>(`/workspaces/${workspaceId}/quizzes${all}`)).items,
+  });
+
+export const useAttempt = (id: string) =>
+  useQuery({ queryKey: keys.attempt(id), queryFn: () => api<Attempt>(`/attempts/${id}`) });
+
+/** Start the quiz, or return the attempt that is still open. */
+function useStart() {
+  const client = useQueryClient();
+  return async (quizId: string) => {
+    const attempt = await api<Attempt>(`/quizzes/${quizId}/attempts`, { method: "POST" });
+    client.setQueryData(keys.attempt(attempt.id), attempt);
+    void client.invalidateQueries({ queryKey: ["quizzes"] });
+    return attempt;
+  };
+}
+
+export const useStartAttempt = () => useMutation({ mutationFn: useStart() });
+
+export type QuizOptions = { difficulty: Difficulty; count: number; types: QuestionType[] };
+
+export function useCreateQuiz(workspaceId: string) {
+  const client = useQueryClient();
+  const start = useStart();
+  return useMutation({
+    mutationFn: async (options: QuizOptions) => {
+      const quiz = await api<Quiz>(`/workspaces/${workspaceId}/quizzes`, {
+        method: "POST",
+        json: options,
+      });
+      // Show the quiz in the list even when starting it fails.
+      void client.invalidateQueries({ queryKey: keys.quizzes(workspaceId) });
+      return start(quiz.id);
+    },
+  });
+}
+
+/** Saves run one after another, so an older answer never overwrites a newer one. */
+export function useSaveAnswers(attemptId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    scope: { id: `attempt-${attemptId}` },
+    mutationFn: (answers: Record<string, string>) =>
+      api<Attempt>(`/attempts/${attemptId}`, { method: "PATCH", json: { answers } }),
+    onSuccess: (attempt) => client.setQueryData(keys.attempt(attemptId), attempt),
+  });
+}
+
+export function useSubmitAttempt(attemptId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<Attempt>(`/attempts/${attemptId}/submit`, { method: "POST" }),
+    onSuccess: (attempt) => {
+      client.setQueryData(keys.attempt(attemptId), attempt);
+      void client.invalidateQueries({ queryKey: ["quizzes"] });
+    },
   });
 }

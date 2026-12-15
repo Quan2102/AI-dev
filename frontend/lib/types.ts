@@ -70,3 +70,51 @@ export type Summary = {
   sections: { heading: string | null; points: string[] }[];
   citations: Citation[];
 };
+
+export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+export const QUESTION_TYPES = ["mcq", "true_false"] as const;
+export type QuestionType = (typeof QUESTION_TYPES)[number];
+
+export type Topic = { id: string; label: string };
+
+export type AttemptSummary = {
+  id: string;
+  state: "in_progress" | "submitted";
+  started_at: string;
+  submitted_at: string | null;
+  score: number | null;
+};
+
+export type Quiz = {
+  id: string;
+  workspace_id: string;
+  title: string;
+  difficulty: Difficulty;
+  question_count: number;
+  topics: Topic[];
+  created_at: string;
+  attempts: AttemptSummary[];
+};
+
+/** The last four fields are null until the attempt is submitted. */
+export type Question = {
+  id: string;
+  type: QuestionType;
+  topic: Topic;
+  prompt: string;
+  options: { id: string; text: string }[];
+  response: string | null;
+  correct_answer: string | null;
+  correct: boolean | null;
+  explanation: string | null;
+  citations: Citation[] | null;
+};
+
+export type Attempt = AttemptSummary & {
+  quiz_id: string;
+  workspace_id: string;
+  title: string;
+  difficulty: Difficulty;
+  questions: Question[];
+};

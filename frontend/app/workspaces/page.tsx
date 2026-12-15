@@ -9,8 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { EmptyState, QueryView } from "@/components/ui/states";
 import { WorkspaceDialog } from "@/components/workspaces/workspace-dialog";
-import { useT } from "@/lib/i18n";
-import { useLocale } from "@/lib/preferences";
+import { useDate, useT } from "@/lib/i18n";
 import { useWorkspaces } from "@/lib/queries";
 import { fold } from "@/lib/text";
 
@@ -19,7 +18,7 @@ const MAX_WORKSPACES = 3;
 function Workspaces() {
   const t = useT();
   const router = useRouter();
-  const locale = useLocale();
+  const date = useDate();
   const workspaces = useWorkspaces();
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
@@ -76,7 +75,7 @@ function Workspaces() {
                             <span className="block font-medium break-words">{workspace.title}</span>
                             <span className="text-[13px] leading-5 text-muted">
                               {t("workspace.createdOn", {
-                                date: new Date(workspace.created_at).toLocaleDateString(locale),
+                                date: date(workspace.created_at),
                               })}
                             </span>
                           </span>

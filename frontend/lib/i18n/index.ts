@@ -23,5 +23,10 @@ export function useT() {
   );
 }
 
+export function useDate() {
+  const locale = useLocale();
+  return (value: string) => new Date(value).toLocaleDateString(locale);
+}
+
 export type Translate = ReturnType<typeof useT>;
 export type { MessageKey };

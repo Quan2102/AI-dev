@@ -74,11 +74,12 @@ type ConfirmProps = {
   title: string;
   description: string;
   action: string;
+  tone?: "danger" | "primary";
   onConfirm: () => Promise<unknown>;
 };
 
 /** Confirmation for an action that cannot be undone. It stays open when the action fails. */
-export function ConfirmDialog({ trigger, title, description, action, onConfirm }: ConfirmProps) {
+export function ConfirmDialog({ trigger, title, description, action, tone = "danger", onConfirm }: ConfirmProps) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -116,7 +117,7 @@ export function ConfirmDialog({ trigger, title, description, action, onConfirm }
             <AlertDialog.Cancel asChild>
               <Button variant="outline">{t("common.cancel")}</Button>
             </AlertDialog.Cancel>
-            <Button variant="danger" pending={pending} onClick={confirm}>
+            <Button variant={tone} pending={pending} onClick={confirm}>
               {action}
             </Button>
           </div>
