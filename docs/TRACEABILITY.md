@@ -1,0 +1,52 @@
+# Traceability
+
+One row per PRD §13 step. `scripts/traceability.py` reads SHAs, dates and CI results from Git and GitHub; they are not typed by hand. The scope in each commit subject gives the F IDs, and [`TASKS.md`](TASKS.md) gives their acceptance checks.
+
+## Global deviations
+
+| Deviation | Reason |
+|---|---|
+| All steps were committed on their actual dates, starting 15/12/2026, not on the planned dates | Work started on that date. Commits are not backdated |
+| Steps are pushed directly to `main`, without one PR per step | Owner instruction: push each step so it appears on GitHub. CI runs on every push to `main` |
+| A step's own SHA appears from the next commit onwards | A commit cannot contain its own hash |
+
+## Steps
+
+| Step | Planned | Commit subject | Actual commit | Changed paths | Tests and result | CI | Status and deviation |
+|---|---|---|---|---|---|---|---|
+| 01 | 12/11/2026 | `docs(F01-F13): establish PRD and acceptance baseline` | `2e97881` 15/12/2026 | `PRD.md`, `docs/TASKS.md` | Documentation only | – | Done |
+| 02 | 12/11/2026 | `docs(F01-F13): define agent workflow and traceability` | pending | `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `docs/TRACEABILITY.md`, `scripts/traceability.py` | Documentation; `traceability.py sync` run against real history | – | Done. Added project skills and the sync script at owner request |
+| 03 | 13/11/2026 | `docs(F11): approve UI prototype and design tokens` | pending | – | – | – | Not started |
+| 04 | 14/11/2026 | `docs(F01-F13): specify modular architecture and threat model` | pending | – | – | – | Not started |
+| 05 | 15/11/2026 | `docs(F02-F10): define schema and API contracts` | pending | – | – | – | Not started |
+| 06 | 16/11/2026 | `chore(F01-F13): initialize frontend and backend scaffolds` | pending | – | – | – | Not started |
+| 07 | 17/11/2026 | `chore(F01-F13): configure environment and dependency locks` | pending | – | – | – | Not started |
+| 08 | 18/11/2026 | `build(F01-F13): package backend and frontend images` | pending | – | – | – | Not started |
+| 09 | 19/11/2026 | `build(F01-F13): orchestrate pgvector and migrations` | pending | – | – | – | Not started |
+| 10 | 20/11/2026 | `test(F01-F13): establish deterministic demo and test adapters` | pending | – | – | – | Not started |
+| 11 | 21/11/2026 | `ci(F01-F13): configure mandatory quality and Docker checks` | pending | – | – | – | Not started |
+| 12 | 22/11/2026 | `ci(F01-F13): configure gated deployment and smoke workflow` | pending | – | – | – | Not started |
+| 13 | 23/11/2026 | `feat(F01): implement account and session flows` | pending | – | – | – | Not started |
+| 14 | 24/11/2026 | `feat(F02): implement workspace ownership and CRUD` | pending | – | – | – | Not started |
+| 15 | 25/11/2026 | `feat(F03): implement private document upload and preview` | pending | – | – | – | Not started |
+| 16 | 26/11/2026 | `feat(F04): implement durable ingestion and retry` | pending | – | – | – | Not started |
+| 17 | 27/11/2026 | `feat(F04): persist chunks and deterministic embeddings` | pending | – | – | – | Not started |
+| 18 | 28/11/2026 | `feat(F05): implement scoped retrieval and grounded chat API` | pending | – | – | – | Not started |
+| 19 | 29/11/2026 | `feat(F05): build chat interface and citation navigation` | pending | – | – | – | Not started |
+| 20 | 30/11/2026 | `test(F01-F05): verify packaged vertical slice and CI baseline` | pending | – | – | – | Not started |
+| 21 | 01/12/2026 | `feat(F06): implement source-linked summaries` | pending | – | – | – | Not started |
+| 22 | 02/12/2026 | `feat(F07): generate validated grounded quizzes` | pending | – | – | – | Not started |
+| 23 | 03/12/2026 | `feat(F08): persist attempts and atomic grading` | pending | – | – | – | Not started |
+| 24 | 04/12/2026 | `feat(F07-F08): build quiz session and results UI` | pending | – | – | – | Not started |
+| 25 | 05/12/2026 | `feat(F09): calculate topic mastery and evidence` | pending | – | – | – | Not started |
+| 26 | 06/12/2026 | `feat(F10): rank personalized learning recommendations` | pending | – | – | – | Not started |
+| 27 | 07/12/2026 | `feat(F11): implement dashboard and analytics` | pending | – | – | – | Not started |
+| 28 | 08/12/2026 | `feat(F12): implement settings consent export and deletion` | pending | – | – | – | Not started |
+| 29 | 09/12/2026 | `feat(F13): enforce atomic usage quotas and retry guidance` | pending | – | – | – | Not started |
+| 30 | 10/12/2026 | `test(F01-F13): verify end-to-end learning and isolation` | pending | – | – | – | Not started |
+| 31 | 11/12/2026 | `fix(F01-F13): resolve accessibility and security review findings` | pending | – | – | – | Not started |
+| 32 | 12/12/2026 | `test(F04-F10): evaluate real-provider grounding and adaptation` | pending | – | – | – | Not started |
+| 33 | 13/12/2026 | `docs(F01-F13): verify free hosting and release readiness` | pending | – | – | – | Not started |
+| 34 | 14/12/2026 | `chore(F01-F13): deploy approved green revision and verify smoke` | pending | – | – | – | Not started |
+| 35 | 15/12/2026 | `docs(F01-F13): finalize handover and traceability evidence` | pending | – | – | – | Not started |
+| 36 | 15/12/2026 | `chore(F01-F13): prepare versioned release package` | pending | – | – | – | Not started |
