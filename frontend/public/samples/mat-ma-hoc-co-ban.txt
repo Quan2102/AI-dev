@@ -1,0 +1,23 @@
+Mật mã khóa công khai RSA
+
+RSA là hệ mật mã khóa công khai do Rivest, Shamir và Adleman công bố năm 1977. Khóa công khai của RSA gồm modulus n và số mũ công khai e. Khóa bí mật của RSA là số mũ bí mật d, chỉ người nhận được biết. Modulus n là tích của hai số nguyên tố lớn p và q. Người gửi mã hóa thông điệp bằng khóa công khai, còn người nhận giải mã bằng khóa bí mật.
+
+Độ an toàn của RSA dựa trên độ khó của bài toán phân tích một số nguyên lớn thành thừa số nguyên tố. Kẻ tấn công phân tích được n sẽ tính được khóa bí mật d. Vì vậy modulus n hiện nay nên dài ít nhất 2048 bit. RSA cần một lược đồ đệm như OAEP khi mã hóa, vì RSA thuần túy luôn cho cùng một bản mã với cùng một thông điệp.
+
+Mã hóa đối xứng AES
+
+AES là thuật toán mã hóa khối đối xứng được NIST chuẩn hóa năm 2001. AES xử lý từng khối dữ liệu dài 128 bit. Khóa AES có độ dài 128, 192 hoặc 256 bit. AES dùng cùng một khóa bí mật cho cả mã hóa và giải mã, nên hai bên phải chia sẻ khóa một cách an toàn trước.
+
+Số vòng biến đổi của AES phụ thuộc độ dài khóa: 10 vòng với khóa 128 bit, 12 vòng với khóa 192 bit và 14 vòng với khóa 256 bit. Chế độ ECB không an toàn vì hai khối bản rõ giống nhau cho hai khối bản mã giống nhau. Chế độ GCM vừa giữ bí mật vừa phát hiện dữ liệu bị sửa đổi. AES nhanh hơn RSA nhiều lần, nên các hệ thống thực tế thường dùng RSA để trao đổi khóa và AES để mã hóa dữ liệu.
+
+Hàm băm mật mã
+
+Hàm băm mật mã biến dữ liệu có độ dài bất kỳ thành một giá trị băm có độ dài cố định. SHA-256 tạo ra giá trị băm dài 256 bit. Tính kháng va chạm nghĩa là khó tìm được hai đầu vào khác nhau có cùng giá trị băm. Tính một chiều nghĩa là khó suy ra đầu vào từ giá trị băm.
+
+Hàm băm MD5 không còn an toàn vì đã có cách tạo va chạm trong thời gian ngắn. Mật khẩu không nên được lưu bằng SHA-256 thuần túy vì hàm này tính quá nhanh. Hệ thống nên lưu mật khẩu bằng hàm chậm có muối như scrypt hoặc Argon2.
+
+Chữ ký số
+
+Chữ ký số chứng minh nguồn gốc và tính toàn vẹn của thông điệp. Người ký tạo chữ ký bằng khóa bí mật của mình. Người kiểm tra xác minh chữ ký bằng khóa công khai của người ký. Chữ ký số thường được tính trên giá trị băm của thông điệp thay vì toàn bộ thông điệp.
+
+Chữ ký số cung cấp tính chống chối bỏ, vì chỉ người giữ khóa bí mật mới tạo được chữ ký hợp lệ. Chứng thư số gắn khóa công khai với danh tính của chủ sở hữu và được một tổ chức chứng thực ký.

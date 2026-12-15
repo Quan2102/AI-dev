@@ -1,0 +1,40 @@
+"use client";
+
+import Link from "next/link";
+import { type MessageKey, useT } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+export type WorkspaceTab = "overview" | "documents";
+
+const TABS: { id: WorkspaceTab; label: MessageKey; href: (id: string) => string }[] = [
+  { id: "overview", label: "tab.overview", href: (id) => `/workspace/?id=${id}` },
+  { id: "documents", label: "tab.documents", href: (id) => `/workspace/?id=${id}&tab=documents` },
+];
+
+type Props = { workspaceId: string; current: WorkspaceTab };
+
+export function WorkspaceTabs({ workspaceId, current }: Props) {
+  const t = useT();
+  return (
+    <nav aria-label={t("tab.label")} className="mt-6 overflow-x-auto border-b">
+      <ul className="flex gap-6">
+        {TABS.map(({ id, label, href }) => (
+          <li key={id}>
+            <Link
+              href={href(workspaceId)}
+              aria-current={id === current ? "page" : undefined}
+              className={cn(
+                "-mb-px block border-b-2 py-2.5 whitespace-nowrap outline-offset-[-2px]",
+                id === current
+                  ? "border-primary font-semibold"
+                  : "border-transparent text-muted hover:text-ink",
+              )}
+            >
+              {t(label)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

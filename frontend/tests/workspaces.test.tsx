@@ -72,6 +72,7 @@ describe("one workspace", () => {
     query = new URLSearchParams({ id: "w1" });
     let title = crypto.title;
     mockApi({
+      "GET /workspaces/w1/documents": () => page([]),
       "GET /workspaces/w1": () => ({ ...crypto, title }),
       "PATCH /workspaces/w1": (init) => {
         title = (JSON.parse(init.body as string) as { title: string }).title;
@@ -89,6 +90,7 @@ describe("one workspace", () => {
   it("asks before deleting and then returns to the list", async () => {
     query = new URLSearchParams({ id: "w1" });
     const fetch = mockApi({
+      "GET /workspaces/w1/documents": () => page([]),
       "GET /workspaces/w1": () => crypto,
       "DELETE /workspaces/w1": () => undefined,
     });

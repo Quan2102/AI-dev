@@ -1,11 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
-import type { Page, Profile, Workspace } from "./types";
+import type { Page, Profile, QueuedDocument, StudyDocument, Workspace } from "./types";
+import { uploadDocument } from "./upload";
 
 export const keys = {
   me: ["me"] as const,
   workspaces: ["workspaces"] as const,
   workspace: (id: string) => ["workspaces", id] as const,
+  documents: (workspaceId: string) => ["documents", "in", workspaceId] as const,
+  document: (id: string) => ["documents", id] as const,
 };
 
 /** Pilot limits keep every list under one page of 50. */
@@ -57,3 +60,47 @@ export function useDeleteWorkspace(id: string) {
     onSuccess: () => client.invalidateQueries({ queryKey: keys.workspaces, exact: true }),
   });
 }
+
+const POLL_MS = 2_000;
+export const isPending = ({ status }: StudyDocument) =>
+  status === "queued" || status === "processing";
+
+export const useDocuments = (workspaceId: string) =>
+  useQuery({
+    queryKey: keys.documents(workspaceId),
+    queryFn: async () =>
+      (await api<Page<StudyDocument>>(`/workspaces/${workspaceId}/documents${all}`)).items,
+    refetchInterval: ({ state }) => (state.data?.some(isPending) ? POLL_MS : false),
+  });
+
+export const useDocument = (id: string) =>
+  useQuery({
+    queryKey: keys.document(id),
+    queryFn: () => api<StudyDocument>(`/documents/${encodeURIComponent(id)}`),
+    refetchInterval: ({ state }) => (state.data && isPending(state.data) ? POLL_MS : false),
+  });
+
+/** Everything under "documents" is refreshed, because a list and a detail view share rows. */
+function useDocumentMutation<Input, Output>(mutationFn: (input: Input) => Promise<Output>) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: () => client.invalidateQueries({ queryKey: ["documents"] }),
+  });
+}
+
+export const useUpload = (workspaceId: string) =>
+  useDocumentMutation(({ file, onProgress }: { file: File; onProgress: (n: number) => void }) =>
+    uploadDocument(workspaceId, file, onProgress),
+  );
+
+export const useRetryDocument = () =>
+  useDocumentMutation((id: string) =>
+    api<QueuedDocument>(`/documents/${id}/retry`, { method: "POST" }),
+  );
+
+export const useDeleteDocument = () =>
+  useDocumentMutation((id: string) => api<void>(`/documents/${id}`, { method: "DELETE" }));
+
+export const sourceLink = (id: string) =>
+  api<{ url: string; expires_at: string }>(`/documents/${id}/source`);

@@ -6,10 +6,11 @@ from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, StringConstraints
 from sqlalchemy import select
 
-from app.core.deps import SessionDep, UserDep
+from app.core.deps import ServicesDep, SessionDep, UserDep
 from app.core.pagination import Cursor, Limit, Page, paginate
 from app.core.schemas import StrictModel
 from app.models import Workspace
+from app.modules.documents.service import purge_workspace
 from app.modules.workspaces import service
 
 router = APIRouter(prefix="/workspaces", tags=["workspaces"])
@@ -58,5 +59,7 @@ def rename_workspace(
 
 
 @router.delete("/{workspace_id}", status_code=204)
-def delete_workspace(workspace_id: UUID, user: UserDep, session: SessionDep) -> None:
-    session.delete(service.owned_workspace(session, user.id, workspace_id))
+def delete_workspace(workspace_id: UUID, user: UserDep, services: ServicesDep) -> None:
+    with services.database.session() as session:
+        service.owned_workspace(session, user.id, workspace_id)
+    purge_workspace(services, workspace_id)

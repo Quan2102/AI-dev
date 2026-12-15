@@ -1,0 +1,23 @@
+Public-key cryptography with RSA
+
+RSA is a public-key cryptosystem published by Rivest, Shamir and Adleman in 1977. The RSA public key contains the modulus n and the public exponent e. The RSA private key is the private exponent d, known only to the recipient. The modulus n is the product of two large primes p and q. The sender encrypts a message with the public key, and the recipient decrypts it with the private key.
+
+The security of RSA rests on the difficulty of factoring a large integer into primes. An attacker who factors n can compute the private key d. The modulus n should therefore be at least 2048 bits long today. RSA needs a padding scheme such as OAEP for encryption, because textbook RSA always maps the same message to the same ciphertext.
+
+Symmetric encryption with AES
+
+AES is a symmetric block cipher standardized by NIST in 2001. AES processes data in blocks of 128 bits. AES keys are 128, 192 or 256 bits long. AES uses the same secret key for encryption and decryption, so both parties must share the key securely first.
+
+The number of AES rounds depends on the key length: 10 rounds for 128-bit keys, 12 rounds for 192-bit keys and 14 rounds for 256-bit keys. ECB mode is insecure because equal plaintext blocks produce equal ciphertext blocks. GCM mode provides confidentiality and detects modified data. AES is many times faster than RSA, so practical systems often use RSA to exchange a key and AES to encrypt the data.
+
+Cryptographic hash functions
+
+A cryptographic hash function maps data of any length to a digest of fixed length. SHA-256 produces a digest of 256 bits. Collision resistance means that it is hard to find two different inputs with the same digest. The one-way property means that it is hard to recover the input from the digest.
+
+MD5 is no longer secure because collisions can be produced quickly. Passwords should not be stored with plain SHA-256 because the function is too fast. Systems should store passwords with a slow salted function such as scrypt or Argon2.
+
+Digital signatures
+
+A digital signature proves the origin and the integrity of a message. The signer creates the signature with their private key. The verifier checks the signature with the public key of the signer. Digital signatures are usually computed over the digest of the message instead of the whole message.
+
+Digital signatures provide non-repudiation, because only the holder of the private key can create a valid signature. A digital certificate binds a public key to the identity of its owner and is signed by a certificate authority.

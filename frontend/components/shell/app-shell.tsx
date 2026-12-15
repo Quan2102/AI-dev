@@ -19,12 +19,17 @@ import { cn } from "@/lib/utils";
 type NavItem = { href: string; label: MessageKey; icon: typeof Menu; also?: string[] };
 
 const NAV: NavItem[] = [
-  { href: "/workspaces/", label: "nav.workspaces", icon: Shapes, also: ["/workspace/"] },
+  {
+    href: "/workspaces/",
+    label: "nav.workspaces",
+    icon: Shapes,
+    also: ["/workspace/", "/document/"],
+  },
 ];
 
 function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   const t = useT();
-  const pathname = usePathname();
+  const pathname = `${usePathname().replace(/\/$/, "")}/`;
   return (
     <nav aria-label={t("nav.main")}>
       <ul className="space-y-1">
@@ -126,7 +131,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {t("app.skip")}
       </a>
       <aside className="hidden border-r bg-surface lg:block">
-        <div className="sticky top-0 flex h-dvh flex-col justify-between px-3 py-6">
+        <div className="sticky top-0 flex h-[calc(100dvh-36px)] flex-col justify-between px-3 py-6">
           <div>
             <Link href="/" className="mb-5 block px-3 text-base font-semibold">
               {t("app.name")}

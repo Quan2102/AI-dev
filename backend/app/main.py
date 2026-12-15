@@ -14,13 +14,14 @@ from app.adapters.storage import LocalStorage
 from app.core.config import Settings, get_settings
 from app.core.container import build_services
 from app.core.errors import AppError, install_error_handlers
-from app.core.middleware import RequestContextMiddleware
+from app.core.middleware import BodyLimitMiddleware, RequestContextMiddleware
 from app.modules.auth.router import build_demo_auth_router
 from app.modules.auth.router import router as auth_router
 from app.modules.demo import build_demo_file_router
+from app.modules.documents.router import router as documents_router
 from app.modules.workspaces.router import router as workspaces_router
 
-MODULE_ROUTERS = (auth_router, workspaces_router)
+MODULE_ROUTERS = (auth_router, workspaces_router, documents_router)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -43,6 +44,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.services = services
     install_error_handlers(app)
+    app.add_middleware(BodyLimitMiddleware, upload_bytes=settings.max_upload_bytes)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,

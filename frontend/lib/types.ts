@@ -10,3 +10,17 @@ export type Profile = {
 };
 
 export type Workspace = { id: string; title: string; created_at: string };
+
+export type StudyDocument = {
+  id: string;
+  workspace_id: string;
+  filename: string;
+  mime: string;
+  size: number;
+  status: "queued" | "processing" | "ready" | "failed";
+  error_code: string | null;
+  page_count: number | null;
+  created_at: string;
+};
+
+export type QueuedDocument = { document: StudyDocument; job_id: string };
