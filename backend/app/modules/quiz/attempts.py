@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, not_found
 from app.models import Answer, Attempt, Question, Quiz, Workspace
+from app.modules.learning.mastery import record_attempt
+from app.modules.workspaces.service import lock_owner
 
 
 def questions_of(session: Session, quiz_id: UUID) -> list[Question]:
@@ -89,7 +91,9 @@ def save_answers(
 
 
 def submit_attempt(session: Session, user_id: UUID, attempt_id: UUID) -> Attempt:
-    """Grade once, in one transaction. An unanswered question counts as wrong."""
+    """Grade and update mastery once, in one transaction. A blank answer counts as wrong."""
+    # Taken before the attempt lock, in the same order as document deletion.
+    lock_owner(session, user_id)
     attempt = _open_attempt(session, user_id, attempt_id)
     questions = questions_of(session, attempt.quiz_id)
     answers = responses_of(session, attempt_id)
@@ -105,4 +109,5 @@ def submit_attempt(session: Session, user_id: UUID, attempt_id: UUID) -> Attempt
     attempt.submitted_at = datetime.now(UTC)
     attempt.score = round(100 * right / len(questions), 1)
     session.flush()
+    record_attempt(session, attempt)
     return attempt

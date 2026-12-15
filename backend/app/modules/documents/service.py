@@ -25,6 +25,7 @@ from app.models import (
 from app.modules.auth.service import require_consent
 from app.modules.documents.validation import clean_filename, detect_type
 from app.modules.ingestion.topics import lock_topics
+from app.modules.learning.mastery import recompute
 from app.modules.workspaces.service import lock_owner, owned_workspace
 
 logger = logging.getLogger("studyflow.documents")
@@ -141,17 +142,19 @@ def retry_document(session: Session, user_id: UUID, document_id: UUID) -> tuple[
 def delete_document(services: Services, user_id: UUID, document_id: UUID) -> None:
     """Hide the document at once. If storage fails, the queued job finishes the cleanup."""
     with services.database.session() as session:
+        lock_owner(session, user_id)
         document = owned_document(session, user_id, document_id)
-        document.status = "deleting"
-        withdraw_derived(session, document)
+        # A worker also locks the job before the document, so the two cannot deadlock.
         queue_job(session, document, "delete")
+        document.status = "deleting"
+        withdraw_derived(session, user_id, document)
     try:
         purge_document(services, document_id)
     except AppError as exc:
         logger.warning("document cleanup deferred: %s", exc.code)
 
 
-def withdraw_derived(session: Session, document: Document) -> None:
+def withdraw_derived(session: Session, user_id: UUID, document: Document) -> None:
     """Remove content that relies on the document but is not deleted with its row."""
     chunk_ids = select(Chunk.id).where(Chunk.document_id == document.id)
     lock_topics(session, document.workspace_id)
@@ -161,8 +164,12 @@ def withdraw_derived(session: Session, document: Document) -> None:
         .join(QuestionSource, QuestionSource.question_id == Question.id)
         .where(QuestionSource.chunk_id.in_(chunk_ids))
     )
+    quiz_ids = list(session.scalars(affected.distinct()))
+    topic_ids = list(
+        session.scalars(select(Question.topic_id).where(Question.quiz_id.in_(quiz_ids)).distinct())
+    )
     session.execute(
-        delete(Quiz).where(Quiz.id.in_(affected)).execution_options(synchronize_session=False)
+        delete(Quiz).where(Quiz.id.in_(quiz_ids)).execution_options(synchronize_session=False)
     )
     session.execute(
         delete(TopicSource)
@@ -175,6 +182,7 @@ def withdraw_derived(session: Session, document: Document) -> None:
         .where(Topic.workspace_id == document.workspace_id, Topic.id.not_in(with_source))
         .execution_options(synchronize_session=False)
     )
+    recompute(session, user_id, topic_ids)
     citing = select(MessageSource.message_id).where(MessageSource.chunk_id.in_(chunk_ids))
     session.execute(
         update(Message)

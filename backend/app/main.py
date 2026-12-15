@@ -22,6 +22,7 @@ from app.modules.demo import build_demo_file_router
 from app.modules.documents.router import router as documents_router
 from app.modules.jobs.router import router as jobs_router
 from app.modules.jobs.worker import Worker
+from app.modules.learning.router import router as learning_router
 from app.modules.quiz.router import router as quiz_router
 from app.modules.summaries.router import router as summaries_router
 from app.modules.workspaces.router import router as workspaces_router
@@ -34,6 +35,7 @@ MODULE_ROUTERS = (
     chat_router,
     summaries_router,
     quiz_router,
+    learning_router,
 )
 
 
