@@ -177,6 +177,24 @@ export const vi = {
   "chat.notReady": "Tài liệu chưa sẵn sàng. Trang này sẽ tự cập nhật khi xử lý xong.",
   "error.no_ready_documents": "Chưa có tài liệu nào sẵn sàng trong không gian này.",
   "error.ai_invalid_output": "AI trả về kết quả không dùng được. Hãy thử lại.",
+
+  "summary.title": "Tóm tắt",
+  "summary.mode": "Kiểu tóm tắt",
+  "summary.quick": "Nhanh",
+  "summary.quick.hint": "Vài ý quan trọng nhất.",
+  "summary.detailed": "Chi tiết",
+  "summary.detailed.hint": "Đi qua từng phần của tài liệu.",
+  "summary.key_concepts": "Khái niệm chính",
+  "summary.key_concepts.hint": "Định nghĩa ngắn cho từng khái niệm.",
+  "summary.exam_review": "Ôn thi",
+  "summary.exam_review.hint": "Những điều cần nhớ trước khi thi.",
+  "summary.create": "Tạo tóm tắt",
+  "summary.again": "Tạo lại",
+  "summary.creating": "Đang đọc tài liệu và viết tóm tắt",
+  "summary.empty": "Chưa có bản tóm tắt kiểu này. Mỗi ý sẽ kèm số để mở nguồn.",
+  "summary.saved": "Bản này đã được lưu. Tạo lại sẽ thay thế nó.",
+  "error.document_not_ready": "Tài liệu chưa sẵn sàng.",
+  "error.source_changed": "Tài liệu nguồn vừa thay đổi. Hãy thử lại.",
 } as const;
 
 export type MessageKey = keyof typeof vi;

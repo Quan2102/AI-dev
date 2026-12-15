@@ -58,3 +58,15 @@ export type Message = {
   created_at: string;
   citations: Citation[];
 };
+
+export const SUMMARY_MODES = ["quick", "detailed", "key_concepts", "exam_review"] as const;
+export type SummaryMode = (typeof SUMMARY_MODES)[number];
+
+export type Summary = {
+  id: string;
+  document_id: string;
+  mode: SummaryMode;
+  created_at: string;
+  sections: { heading: string | null; points: string[] }[];
+  citations: Citation[];
+};

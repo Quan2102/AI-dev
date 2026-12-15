@@ -26,6 +26,12 @@ def with_markers(text: str, numbers: list[int]) -> str:
     return " ".join([body, *(f"[{number}]" for number in numbers)]) + stop
 
 
+def clean_statement(text: str) -> str:
+    """Remove bracketed numbers that came from the provider. Return "" when no words remain."""
+    cleaned = _MARKER.sub("", text).strip()
+    return cleaned if words(cleaned) else ""
+
+
 def ground(draft: AnswerDraft, passage_count: int) -> GroundedAnswer | None:
     """Return None when nothing in the draft is supported. The caller then abstains."""
     if not draft.answerable:
@@ -35,8 +41,8 @@ def ground(draft: AnswerDraft, passage_count: int) -> GroundedAnswer | None:
     for statement in draft.statements:
         sources = [n for n in dict.fromkeys(statement.sources) if 1 <= n <= passage_count]
         # Only the numbers added below count as citations, so others are removed first.
-        text = _MARKER.sub("", statement.text).strip()
-        if not sources or not words(text):
+        text = clean_statement(statement.text)
+        if not sources or not text:
             continue
         order += [source for source in sources if source not in order]
         parts.append(with_markers(text, [order.index(source) + 1 for source in sources]))

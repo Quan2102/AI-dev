@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.container import Services
 from app.core.errors import AppError, not_found
-from app.models import Chunk, Document, Job, Workspace
+from app.models import Chunk, Document, Job, Message, MessageSource, Workspace
 from app.modules.auth.service import require_consent
 from app.modules.documents.validation import clean_filename, detect_type
 from app.modules.workspaces.service import lock_owner, owned_workspace
@@ -130,11 +130,23 @@ def delete_document(services: Services, user_id: UUID, document_id: UUID) -> Non
     with services.database.session() as session:
         document = owned_document(session, user_id, document_id)
         document.status = "deleting"
+        withdraw_derived(session, document_id)
         queue_job(session, document, "delete")
     try:
         purge_document(services, document_id)
     except AppError as exc:
         logger.warning("document cleanup deferred: %s", exc.code)
+
+
+def withdraw_derived(session: Session, document_id: UUID) -> None:
+    """Remove content that relies on the document but is not deleted with its row."""
+    citing = select(MessageSource.message_id).join(Chunk).where(Chunk.document_id == document_id)
+    session.execute(
+        update(Message)
+        .where(Message.id.in_(citing))
+        .values(text="", status="source_deleted")
+        .execution_options(synchronize_session=False)
+    )
 
 
 def purge_document(services: Services, document_id: UUID) -> None:

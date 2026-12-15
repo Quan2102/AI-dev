@@ -41,6 +41,12 @@ class AnswerDraft:
 
 
 @dataclass(frozen=True)
+class SectionDraft:
+    heading: str
+    statements: list[Statement]
+
+
+@dataclass(frozen=True)
 class Turn:
     role: str
     text: str
@@ -58,3 +64,6 @@ class AIProvider(Protocol):
         self, question: str, passages: list[Passage], *, history: list[Turn], locale: str
     ) -> AnswerDraft:
         """Answer only from the passages, or report that they do not contain the answer."""
+
+    def summarize(self, passages: list[Passage], *, mode: str, locale: str) -> list[SectionDraft]:
+        """Summarize the passages. Every statement names the passages that support it."""

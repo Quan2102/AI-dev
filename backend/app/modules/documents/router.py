@@ -10,11 +10,13 @@ from app.core.deps import ServicesDep, SessionDep, UserDep
 from app.core.pagination import Cursor, Limit, Page, paginate
 from app.models import Document
 from app.modules.documents import service
+from app.modules.summaries.schemas import SummaryOut, summary_out
+from app.modules.summaries.service import saved_summaries
 from app.modules.workspaces.service import owned_workspace
 
 router = APIRouter(tags=["documents"])
 
-Include = Annotated[str, Query(pattern=r"^(content)?$")]
+Include = Annotated[str, Query(pattern=r"^((content|summaries)(,(content|summaries))*)?$")]
 
 
 class DocumentOut(BaseModel):
@@ -40,6 +42,7 @@ class PassageOut(BaseModel):
 
 class DocumentDetailOut(DocumentOut):
     content: list[PassageOut] | None = None
+    summaries: list[SummaryOut] | None = None
 
 
 class QueuedOut(BaseModel):
@@ -87,8 +90,13 @@ def read_document(
     document_id: UUID, user: UserDep, session: SessionDep, include: Include = ""
 ) -> DocumentDetailOut:
     document = service.owned_document(session, user.id, document_id)
-    detail = DocumentDetailOut.model_validate(document)
-    if "content" in include.split(","):
+    detail = DocumentDetailOut(**DocumentOut.model_validate(document).model_dump())
+    parts = include.split(",")
+    if "summaries" in parts:
+        detail.summaries = [
+            summary_out(session, summary) for summary in saved_summaries(session, document)
+        ]
+    if "content" in parts:
         detail.content = [
             PassageOut(chunk_id=chunk.id, page=chunk.page_start, section=chunk.section, text=text)
             for chunk, text in service.read_content(session, document)

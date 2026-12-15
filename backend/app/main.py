@@ -22,9 +22,17 @@ from app.modules.demo import build_demo_file_router
 from app.modules.documents.router import router as documents_router
 from app.modules.jobs.router import router as jobs_router
 from app.modules.jobs.worker import Worker
+from app.modules.summaries.router import router as summaries_router
 from app.modules.workspaces.router import router as workspaces_router
 
-MODULE_ROUTERS = (auth_router, workspaces_router, documents_router, jobs_router, chat_router)
+MODULE_ROUTERS = (
+    auth_router,
+    workspaces_router,
+    documents_router,
+    jobs_router,
+    chat_router,
+    summaries_router,
+)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

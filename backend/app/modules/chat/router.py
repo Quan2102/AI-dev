@@ -59,7 +59,7 @@ def messages_out(session: Session, messages: Sequence[Message]) -> list[MessageO
         select(MessageSource, Chunk, Document)
         .join(Chunk, Chunk.id == MessageSource.chunk_id)
         .join(Document, Document.id == Chunk.document_id)
-        .where(MessageSource.message_id.in_(text))
+        .where(MessageSource.message_id.in_(text), Document.status != "deleting")
         .order_by(MessageSource.ordinal)
     )
     for source, chunk, document in rows:

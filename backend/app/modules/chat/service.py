@@ -14,6 +14,7 @@ from app.modules.auth.service import require_consent
 from app.modules.chat.grounding import ground
 from app.modules.generation import generate
 from app.modules.retrieval.service import require_ready_documents, search
+from app.modules.retrieval.sources import lock_sources
 
 HISTORY_MESSAGES = 6
 
@@ -61,6 +62,8 @@ def ask(
 
     with services.database.session() as session:
         conversation = owned_conversation(session, user_id, conversation_id)
+        if grounded:
+            lock_sources(session, [hits[position - 1].chunk_id for position in grounded.passages])
         if not conversation.title:
             conversation.title = question[:80]
         asked = Message(

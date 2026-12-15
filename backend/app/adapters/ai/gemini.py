@@ -14,6 +14,7 @@ from app.adapters.ai.base import (
     AnswerDraft,
     InvalidAIOutput,
     Passage,
+    SectionDraft,
     Statement,
     Turn,
     provider_unavailable,
@@ -47,6 +48,23 @@ class _Answer(_Strict):
     answerable: bool
     statements: list[_Statement]
 
+
+class _Section(_Strict):
+    heading: str
+    statements: list[_Statement]
+
+
+class _Summary(_Strict):
+    sections: list[_Section]
+
+
+SUMMARY_TASKS = {
+    "quick": "Give the 3 to 6 most important points.",
+    "detailed": "Cover every main idea in order, with 2 to 5 points per section.",
+    "key_concepts": "Define each key concept in one point.",
+    "exam_review": "List what a learner should remember for an exam: facts, conditions, "
+    "comparisons and common mistakes that the passages mention.",
+}
 
 STATEMENT_SCHEMA = {
     "type": "OBJECT",
@@ -194,6 +212,39 @@ class GeminiProvider:
         )
         statements = [Statement(item.text, item.sources) for item in result.statements]
         return AnswerDraft(result.answerable, statements)
+
+    def summarize(self, passages: list[Passage], *, mode: str, locale: str) -> list[SectionDraft]:
+        result = self._generate(
+            f'Summarize "passages" in sections with short headings. {SUMMARY_TASKS[mode]} '
+            "List the supporting passage numbers for every point.",
+            locale,
+            {"passages": _numbered(passages)},
+            {
+                "type": "OBJECT",
+                "properties": {
+                    "sections": {
+                        "type": "ARRAY",
+                        "items": {
+                            "type": "OBJECT",
+                            "properties": {
+                                "heading": {"type": "STRING"},
+                                "statements": {"type": "ARRAY", "items": STATEMENT_SCHEMA},
+                            },
+                            "required": ["heading", "statements"],
+                        },
+                    }
+                },
+                "required": ["sections"],
+            },
+            _Summary,
+        )
+        return [
+            SectionDraft(
+                section.heading,
+                [Statement(item.text, item.sources) for item in section.statements],
+            )
+            for section in result.sections
+        ]
 
 
 def _unit(vector: list[float]) -> list[float]:

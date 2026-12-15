@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, RotateCw, Trash2 } from "lucide-react";
+import { ExternalLink, RotateCw, ScrollText, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -58,6 +58,14 @@ function DocumentHeader({ document }: { document: StudyDocument }) {
           <Button pending={retry.isPending} onClick={() => retry.mutate(document.id)}>
             <RotateCw aria-hidden />
             {t("common.retry")}
+          </Button>
+        )}
+        {document.status === "ready" && (
+          <Button asChild>
+            <Link href={`/summary/?document=${document.id}`}>
+              <ScrollText aria-hidden />
+              {t("summary.title")}
+            </Link>
           </Button>
         )}
         <Button variant="outline" pending={open.isPending} onClick={() => open.mutate()}>

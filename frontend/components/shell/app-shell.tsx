@@ -23,7 +23,7 @@ const NAV: NavItem[] = [
     href: "/workspaces/",
     label: "nav.workspaces",
     icon: Shapes,
-    also: ["/workspace/", "/document/", "/chat/"],
+    also: ["/workspace/", "/document/", "/chat/", "/summary/"],
   },
 ];
 

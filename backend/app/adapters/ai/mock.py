@@ -9,7 +9,7 @@ import math
 import re
 from collections import Counter
 
-from app.adapters.ai.base import AnswerDraft, Passage, Statement, Turn
+from app.adapters.ai.base import AnswerDraft, Passage, SectionDraft, Statement, Turn
 from app.core.config import SCHEMA_EMBEDDING_DIMENSION
 from app.core.text import fold, sentences, words
 
@@ -38,6 +38,17 @@ def exact_words(text: str) -> set[str]:
 
 def without_markers(text: str) -> str:
     return re.sub(r"\s*\[\d+\]", "", text)
+
+
+# Passages to use and sentences to copy from each one.
+SUMMARY_SIZE = {
+    "quick": (5, 1),
+    "detailed": (20, 3),
+    "key_concepts": (12, 1),
+    "exam_review": (12, 2),
+}
+DEFINITION = re.compile(r"\b(là|gồm|is|are|means)\b")
+EXAM_FACT = re.compile(r"\d|\b(phải|không|nếu|vì|must|not|if|because)\b", re.IGNORECASE)
 
 
 class MockAIProvider:
@@ -86,3 +97,23 @@ class MockAIProvider:
         return AnswerDraft(
             True, [Statement(without_markers(text), [position]) for _, position, text in chosen]
         )
+
+    def summarize(self, passages: list[Passage], *, mode: str, locale: str) -> list[SectionDraft]:
+        """Copy sentences, preferring definitions or facts when the mode asks for them."""
+        most_passages, per_passage = SUMMARY_SIZE[mode]
+        preferred = {"key_concepts": DEFINITION, "exam_review": EXAM_FACT}.get(mode)
+        default_heading = "Nội dung chính" if locale == "vi" else "Main points"
+        step = max(1, math.ceil(len(passages) / most_passages))
+        sections: list[SectionDraft] = []
+        for position in range(1, len(passages) + 1, step):
+            passage = passages[position - 1]
+            found = sentences(passage.text)
+            if preferred:
+                found.sort(key=lambda sentence: not preferred.search(sentence))
+            heading = passage.section or default_heading
+            if not sections or sections[-1].heading != heading:
+                sections.append(SectionDraft(heading, []))
+            sections[-1].statements.extend(
+                Statement(without_markers(text), [position]) for text in found[:per_passage]
+            )
+        return sections

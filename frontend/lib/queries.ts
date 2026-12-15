@@ -13,6 +13,8 @@ import type {
   Profile,
   QueuedDocument,
   StudyDocument,
+  Summary,
+  SummaryMode,
   Workspace,
 } from "./types";
 import { uploadDocument } from "./upload";
@@ -105,6 +107,23 @@ export const useDocumentContent = (id: string) =>
     },
     staleTime: Infinity,
   });
+
+export const useSummaries = (documentId: string) =>
+  useQuery({
+    queryKey: [...keys.document(documentId), "summaries"],
+    queryFn: async () =>
+      (await api<{ summaries: Summary[] }>(`/documents/${documentId}?include=summaries`)).summaries,
+  });
+
+export function useCreateSummary(documentId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (mode: SummaryMode) =>
+      api<Summary>(`/documents/${documentId}/summaries`, { method: "POST", json: { mode } }),
+    onSuccess: () =>
+      client.invalidateQueries({ queryKey: [...keys.document(documentId), "summaries"] }),
+  });
+}
 
 /** Everything under "documents" is refreshed, because a list and a detail view share rows. */
 function useDocumentMutation<Input, Output>(mutationFn: (input: Input) => Promise<Output>) {

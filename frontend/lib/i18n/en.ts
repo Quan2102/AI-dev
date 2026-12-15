@@ -182,4 +182,23 @@ export const en: Record<MessageKey, string> = {
   "chat.notReady": "Your documents are not ready yet. This page updates when processing finishes.",
   "error.no_ready_documents": "No document in this workspace is ready yet.",
   "error.ai_invalid_output": "The AI returned an unusable result. Try again.",
+
+  "summary.title": "Summary",
+  "summary.mode": "Summary type",
+  "summary.quick": "Quick",
+  "summary.quick.hint": "The few most important points.",
+  "summary.detailed": "Detailed",
+  "summary.detailed.hint": "Covers the document part by part.",
+  "summary.key_concepts": "Key concepts",
+  "summary.key_concepts.hint": "A short definition of each concept.",
+  "summary.exam_review": "Exam review",
+  "summary.exam_review.hint": "What to remember before an exam.",
+  "summary.create": "Create summary",
+  "summary.again": "Create again",
+  "summary.creating": "Reading the document and writing the summary",
+  "summary.empty":
+    "There is no summary of this type yet. Every point will carry a number that opens its source.",
+  "summary.saved": "This summary is saved. Creating it again replaces it.",
+  "error.document_not_ready": "The document is not ready yet.",
+  "error.source_changed": "A source document just changed. Try again.",
 };

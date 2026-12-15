@@ -4,7 +4,14 @@ import math
 import httpx
 import pytest
 
-from app.adapters.ai.base import AnswerDraft, InvalidAIOutput, Passage, Statement, Turn
+from app.adapters.ai.base import (
+    AnswerDraft,
+    InvalidAIOutput,
+    Passage,
+    SectionDraft,
+    Statement,
+    Turn,
+)
 from app.adapters.ai.gemini import GeminiProvider
 from app.core.errors import AppError
 
@@ -137,3 +144,14 @@ def test_answer_sends_document_text_as_data_and_reads_statements():
 def test_unusable_answers_are_reported_as_invalid_output(response: httpx.Response):
     with pytest.raises(InvalidAIOutput):
         ask(lambda request: response)
+
+
+def test_summary_sections_are_read_from_structured_output():
+    def handle(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        assert "exam" in body["systemInstruction"]["parts"][0]["text"]
+        point = {"text": "RSA dùng hai khóa.", "sources": [1]}
+        return generated({"sections": [{"heading": "RSA", "statements": [point]}]})
+
+    sections = provider(handle).summarize([Passage("…")], mode="exam_review", locale="vi")
+    assert sections == [SectionDraft("RSA", [Statement("RSA dùng hai khóa.", [1])])]
