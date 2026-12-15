@@ -20,11 +20,11 @@ Read from the official pages on **15/12/2026**. Only the Gemini models below wer
 4. **Learners:** the [terms](https://ai.google.dev/gemini-api/terms) require users to be 18 or older, describe the API as intended for professional or business use, and do not allow the free tier for users in the EEA, Switzerland or the United Kingdom. On 15/12/2026 the owner accepted these terms for an academic trial. Every learner must still meet the age and region rules.
 5. **Cost:** add no payment method. Without one, the services stop instead of charging.
 
-## Owner decisions still open
+## Owner decisions
 
-| Decision | Reason |
+| Decision of 15/12/2026 | Consequence |
 |---|---|
-| Licence of this repository | PyMuPDF is licensed under AGPL-3.0 or a commercial licence. Publishing or hosting the application under AGPL terms needs a compatible licence and an offer of the source. The repository has no licence file yet |
+| The repository uses the [MIT licence](../LICENSE) | It covers our own code only. PyMuPDF stays under AGPL-3.0 or a commercial licence, so its terms must be met before images are shared or the application is hosted for others |
 
 ## Verified configuration
 

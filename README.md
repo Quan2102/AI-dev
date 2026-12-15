@@ -73,4 +73,4 @@ GitHub Actions runs all of this on every push and pull request to `main`.
 
 ## Licence
 
-No licence has been chosen yet. PyMuPDF, which reads PDF files, is available under AGPL-3.0 or a commercial licence, so the owner must decide before the application is distributed or hosted.
+The code of this repository is under the [MIT licence](LICENSE). Dependencies keep their own licences. PyMuPDF, which reads PDF files, is under AGPL-3.0 or a commercial licence, and MIT does not change that. Anyone who shares the built Docker images or offers the application to others over a network must also meet the PyMuPDF terms.
