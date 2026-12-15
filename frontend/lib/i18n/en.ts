@@ -132,7 +132,7 @@ export const en: Record<MessageKey, string> = {
   "consent.demo":
     "This demo processes documents on this server with a simulated AI and sends them nowhere.",
   "consent.live":
-    "Your documents and questions are sent to Google's Gemini AI service. Its free tier lets Google use that content to improve its products. Upload only public or non-sensitive documents without personal information.",
+    "Your documents and questions are sent to Google's Gemini AI service. On the free tier, Google may use that content to improve its products and its staff may read it. You must be 18 or older. Upload only public or non-sensitive documents without personal information.",
   "consent.keep":
     "Data is kept until you delete it or the pilot ends. You can withdraw consent at any time.",
   "consent.accept": "Agree and continue",

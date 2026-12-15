@@ -130,7 +130,7 @@ export const vi = {
   "consent.demo":
     "Bản demo xử lý tài liệu ngay trên máy chủ này bằng AI mô phỏng và không gửi đi đâu.",
   "consent.live":
-    "Nội dung tài liệu và câu hỏi của bạn sẽ được gửi đến dịch vụ AI Gemini của Google. Gói miễn phí cho phép Google dùng nội dung đó để cải thiện sản phẩm. Chỉ tải lên tài liệu công khai hoặc không nhạy cảm, không có thông tin cá nhân.",
+    "Nội dung tài liệu và câu hỏi của bạn sẽ được gửi đến dịch vụ AI Gemini của Google. Với gói miễn phí, Google có thể dùng nội dung đó để cải thiện sản phẩm và nhân viên của họ có thể đọc. Bạn phải từ 18 tuổi trở lên. Chỉ tải lên tài liệu công khai hoặc không nhạy cảm, không có thông tin cá nhân.",
   "consent.keep":
     "Dữ liệu được giữ đến khi bạn xóa hoặc khi đợt thử nghiệm kết thúc. Bạn có thể rút lại đồng ý bất cứ lúc nào.",
   "consent.accept": "Đồng ý và tiếp tục",
