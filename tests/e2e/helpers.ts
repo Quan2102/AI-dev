@@ -41,3 +41,15 @@ export async function ask(page: Page, question: string): Promise<void> {
   await expect(page.getByRole("heading", { name: question })).toBeVisible();
   await expect(page.getByLabel("Câu hỏi của bạn")).toHaveValue("");
 }
+
+/** Next.js keeps an empty alert region of its own for route changes. */
+export const alert = (page: Page) =>
+  page.locator("[role=alert]:not(#__next-route-announcer__)");
+
+/** Nothing may force a phone to scroll sideways. */
+export async function fitsWidth(page: Page): Promise<void> {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow, page.url()).toBeLessThanOrEqual(0);
+}

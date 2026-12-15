@@ -167,6 +167,8 @@ jobs:
           npm audit --prefix tests --audit-level=high
       - name: Start the packaged demo
         run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: Smoke test the running demo
+        run: bash scripts/smoke.sh http://localhost:3000 http://localhost:8000
       - name: Run Playwright
         working-directory: tests
         run: |
