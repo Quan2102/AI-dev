@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudyFlow AI prototype</title>
+<style>
+:root{--canvas:#F8FAFC;--surface:#FFF;--ink:#0F172A;--muted:#475569;--primary:#4F46E5;--on-primary:#FFF;--soft:#EEF2FF;--line:#E2E8F0;--control:#7C8AA0;--ok:#047857;--warn:#B45309;--bad:#B91C1C}
+[data-theme=dark]{--canvas:#0F172A;--surface:#1E293B;--ink:#F8FAFC;--muted:#CBD5E1;--primary:#A5B4FC;--on-primary:#0F172A;--soft:#312E81;--line:#334155;--control:#7C8CA5;--ok:#6EE7B7;--warn:#FCD34D;--bad:#FCA5A5}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:15px/24px Inter,"Segoe UI",system-ui,sans-serif}
+h1{font-size:28px;line-height:36px;font-weight:650;margin:0}h2{font-size:18px;line-height:28px;font-weight:600;margin:0 0 8px}p{margin:0}
+a{color:var(--primary)}.muted{color:var(--muted)}.small{font-size:13px;line-height:20px}
+.demo{background:var(--soft);padding:6px 16px;font-size:13px;line-height:20px;border-bottom:1px solid var(--line)}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 33px)}
+nav{border-right:1px solid var(--line);padding:24px 12px;background:var(--surface)}nav b{display:block;padding:0 12px 20px;font-size:16px}
+nav a{display:block;padding:8px 12px;border-radius:10px;color:var(--ink);text-decoration:none}nav a[aria-current]{background:var(--soft);color:var(--primary);font-weight:600}
+main{padding:32px;max-width:1120px}.row{display:flex;gap:16px;align-items:center;justify-content:space-between}
+.btn{display:inline-block;background:var(--primary);color:var(--on-primary);border:1px solid var(--primary);border-radius:10px;padding:9px 16px;font:600 15px/20px inherit;font-family:inherit;text-decoration:none;white-space:nowrap}.btn.alt{background:none;color:var(--ink);border-color:var(--control)}
+section{margin-top:40px}ul.rule{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}ul.rule>li{border-bottom:1px solid var(--line);padding:14px 0}
+.next{margin-top:24px;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.topic{display:grid;grid-template-columns:200px 1fr 150px;gap:24px;align-items:center}
+.scale{position:relative;height:20px}.scale:before{content:"";position:absolute;left:0;right:0;top:9px;border-top:2px solid var(--control)}.scale i{position:absolute;top:4px;height:12px;border-left:1px solid var(--control)}
+.scale u{position:absolute;top:2px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--primary);border:3px solid var(--canvas)}.scale.none:before{border-top-style:dashed}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-top:24px;overflow-x:auto}.tabs a{padding:8px 0 10px;color:var(--muted);text-decoration:none;white-space:nowrap}.tabs a[aria-current]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--primary)}
+.chat{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;margin-top:24px}.q{font-weight:600;font-size:18px;line-height:28px}.a{font-size:16px;line-height:28px;margin-top:12px}.cite{color:var(--primary);font-weight:600;font-size:14px}
+.note{border-left:2px solid var(--line);padding:2px 0 2px 16px;margin-bottom:24px;font-size:13px;line-height:20px}.note.on{border-color:var(--primary)}.note mark{background:var(--soft);color:inherit}
+.composer{display:flex;gap:8px;margin-top:40px;border:1px solid var(--control);border-radius:12px;background:var(--surface);padding:8px}.composer span{flex:1;padding:8px;color:var(--muted)}
+.opt{display:flex;gap:12px;padding:14px 16px;border:1px solid var(--control);border-radius:10px;background:var(--surface);margin-top:8px}.opt.on{border-color:var(--primary);background:var(--soft);box-shadow:inset 0 0 0 1px var(--primary)}
+.top{display:none}.screen{display:none}.screen.show{display:block}
+@media(max-width:1023px){.app{display:block}nav{display:none}.top{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface);font-weight:600}.chat{display:block}.notes{display:none}main{padding:24px}}
+@media(max-width:767px){main{padding:24px 16px}h1{font-size:24px;line-height:32px}.topic{grid-template-columns:1fr auto;gap:4px 16px}.topic .scale{grid-column:1/-1;order:3}.stack{flex-direction:column;align-items:stretch;text-align:left}.stack .btn{text-align:center}}
+</style>
+</head>
+<body>
+<div class="demo">Bản mẫu thiết kế. Nội dung trên trang là ví dụ, không phải dữ liệu người học.</div>
+<div class="app">
+<nav aria-label="Điều hướng chính"><b>StudyFlow</b><a href="?s=dashboard" data-n="dashboard">Hôm nay</a><a href="?s=workspace" data-n="workspace">Không gian học</a><a href="?s=chat" data-n="chat">Hỏi tài liệu</a><a href="?s=quiz" data-n="quiz">Bài kiểm tra</a></nav>
+<div><div class="top"><span>StudyFlow</span><span>Menu</span></div>
+<main>
+<div class="screen" id="dashboard">
+ <h1>Hôm nay nên học gì</h1>
+ <div class="next row stack"><div><h2>Ôn lại RSA</h2><p class="muted">Bạn đạt 45 điểm sau 6 câu hỏi, thấp nhất trong các chủ đề đã kiểm tra. Đọc lại trang 4–6 rồi làm 5 câu.</p></div><a class="btn">Đọc nguồn</a></div>
+ <section><h2>Mức độ nắm vững</h2><ul class="rule">
+ <li class="topic"><span>RSA</span><div class="scale"><i style="left:50%"></i><i style="left:80%"></i><u style="left:45%"></u></div><span class="small">45, cần ôn lại</span></li>
+ <li class="topic"><span>Mã hóa đối xứng AES</span><div class="scale"><i style="left:50%"></i><i style="left:80%"></i><u style="left:72%"></u></div><span class="small">72, đang tiến bộ</span></li>
+ <li class="topic"><span>Chữ ký số</span><div class="scale none"><i style="left:50%"></i><i style="left:80%"></i></div><span class="small muted">Chưa kiểm tra</span></li></ul></section>
+ <section><h2>Tài liệu gần đây</h2><ul class="rule"><li class="row"><span>Bài giảng mật mã học.pdf</span><span class="small muted">Sẵn sàng</span></li><li class="row"><span>Ghi chú mạng máy tính.docx</span><span class="small muted">Đang xử lý</span></li></ul></section>
+</div>
+<div class="screen" id="workspace">
+ <div class="row stack"><h1>Mật mã học</h1><a class="btn">Tải tài liệu lên</a></div>
+ <div class="tabs"><a>Tổng quan</a><a aria-current="page">Tài liệu</a><a>Hỏi đáp</a><a>Ôn tập</a><a>Kiểm tra</a></div>
+ <section><ul class="rule"><li class="row"><div>Bài giảng mật mã học.pdf<div class="small muted">1,2 MB, 24 trang</div></div><span class="small" style="color:var(--ok)">✓ Sẵn sàng</span></li><li class="row"><div>De cuong quet.pdf<div class="small" style="color:var(--bad)">Bản quét không có lớp chữ. Hãy tải bản PDF có thể chọn chữ.</div></div><a class="btn alt">Thử lại</a></li></ul></section>
+</div>
+<div class="screen" id="chat">
+ <h1>Hỏi tài liệu</h1>
+ <div class="chat"><div><p class="q">Vì sao RSA an toàn?</p><p class="a">Độ an toàn của RSA dựa trên độ khó của bài toán phân tích một số nguyên lớn thành hai thừa số nguyên tố <span class="cite">[1]</span>. Khóa công khai gồm n và e; người biết n vẫn không suy ra được khóa bí mật nếu không phân tích được n <span class="cite">[2]</span>.</p><div class="composer"><span>Hỏi về tài liệu trong không gian này</span><a class="btn">Gửi</a></div></div>
+ <aside class="notes" aria-label="Nguồn"><div class="note on"><b>[1] Bài giảng mật mã học.pdf, trang 4</b><br><mark>Bài toán phân tích n = p × q được cho là khó khi p và q đủ lớn.</mark></div><div class="note"><b>[2] Bài giảng mật mã học.pdf, trang 5</b><br>Khóa công khai là cặp (n, e). Khóa bí mật d được giữ kín.</div></aside></div>
+</div>
+<div class="screen" id="quiz"><div style="max-width:720px">
+ <div class="row"><h1>Kiểm tra RSA</h1><span class="muted small">Câu 2 trên 5</span></div>
+ <section><p class="q">Khóa công khai của RSA gồm những giá trị nào?</p><label class="opt on"><input type="radio" checked name="o">n và e</label><label class="opt"><input type="radio" name="o">p và q</label><label class="opt"><input type="radio" name="o">n và d</label><label class="opt"><input type="radio" name="o">e và d</label></section>
+ <section class="row"><a class="btn alt">Câu trước</a><a class="btn">Câu tiếp theo</a></section><p class="small muted" style="margin-top:16px">Đã lưu câu trả lời</p>
+</div></div>
+</main></div></div>
+<script>
+const p=new URLSearchParams(location.search),s=p.get('s')||'dashboard';
+document.getElementById(s).classList.add('show');
+document.querySelector(`[data-n=${s}]`).setAttribute('aria-current','page');
+if(p.get('theme'))document.documentElement.dataset.theme=p.get('theme');
+</script>
+</body></html>
