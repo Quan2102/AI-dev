@@ -72,6 +72,37 @@ export const vi = {
   "error.auth_unavailable": "Dịch vụ đăng nhập đang tạm ngưng. Hãy thử lại sau ít phút.",
   "error.waitMinutes": "Thử lại sau {minutes} phút.",
   "error.waitHours": "Thử lại sau khoảng {hours} giờ.",
+
+  "common.close": "Đóng",
+  "common.cancel": "Hủy",
+  "common.delete": "Xóa",
+  "common.retry": "Thử lại",
+  "common.loading": "Đang tải",
+  "common.requestId": "Mã yêu cầu: {id}",
+  "nav.main": "Điều hướng chính",
+  "nav.open": "Mở menu",
+  "nav.signOut": "Đăng xuất",
+  "nav.workspaces": "Không gian học",
+  "workspace.create": "Tạo không gian học",
+  "workspace.createHint": "Mỗi môn học nên có một không gian riêng.",
+  "workspace.name": "Tên",
+  "workspace.nameMissing": "Nhập tên, ví dụ Mật mã học.",
+  "workspace.rename": "Đổi tên",
+  "workspace.saveName": "Lưu tên",
+  "workspace.delete": "Xóa không gian học",
+  "workspace.deleteTitle": "Xóa “{title}”?",
+  "workspace.deleteText":
+    "Tài liệu, hội thoại, bài kiểm tra và điểm trong không gian này sẽ bị xóa. Không thể hoàn tác.",
+  "workspace.empty":
+    "Chưa có không gian học nào. Tạo một không gian cho môn bạn đang học, rồi tải tài liệu lên.",
+  "workspace.search": "Tìm theo tên",
+  "workspace.noMatch": "Không có không gian nào khớp với “{search}”.",
+  "workspace.createdOn": "Tạo ngày {date}",
+  "workspace.limit":
+    "Bạn đã dùng hết {max} không gian của bản thử nghiệm. Xóa một không gian để tạo cái mới.",
+  "error.not_found": "Không tìm thấy nội dung này. Có thể nó đã bị xóa.",
+  "error.limit_reached": "Bạn đã đạt giới hạn của bản thử nghiệm.",
+  "error.invalid_request": "Dữ liệu gửi lên chưa hợp lệ. Kiểm tra lại rồi thử lại.",
 } as const;
 
 export type MessageKey = keyof typeof vi;

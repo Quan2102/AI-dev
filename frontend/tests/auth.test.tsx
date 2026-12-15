@@ -5,7 +5,7 @@ import LoginPage from "@/app/login/page";
 import RegisterPage from "@/app/register/page";
 import ResetPage from "@/app/reset/page";
 import { api, ApiError } from "@/lib/api";
-import { readSession, safeNext, writeSession } from "@/lib/auth/session";
+import { HOME, readSession, safeNext, writeSession } from "@/lib/auth/session";
 
 const router = { push: vi.fn(), replace: vi.fn() };
 let query = new URLSearchParams();
@@ -88,7 +88,7 @@ describe("register and reset", () => {
 describe("session handling", () => {
   it("only follows same-site paths after sign-in", () => {
     for (const next of ["https://evil.test", "//evil.test", "/\\evil.test", "javascript:alert(1)", null])
-      expect(safeNext(next)).toBe("/dashboard/");
+      expect(safeNext(next)).toBe(HOME);
     expect(safeNext("/chat/?workspace=1")).toBe("/chat/?workspace=1");
   });
 

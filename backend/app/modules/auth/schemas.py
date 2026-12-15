@@ -2,13 +2,9 @@ from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 
-
-class StrictModel(BaseModel):
-    """Request body that rejects unknown fields."""
-
-    model_config = ConfigDict(extra="forbid")
+from app.core.schemas import StrictModel
 
 
 class ProfileOut(BaseModel):

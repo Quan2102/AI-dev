@@ -18,8 +18,9 @@ from app.core.middleware import RequestContextMiddleware
 from app.modules.auth.router import build_demo_auth_router
 from app.modules.auth.router import router as auth_router
 from app.modules.demo import build_demo_file_router
+from app.modules.workspaces.router import router as workspaces_router
 
-MODULE_ROUTERS = (auth_router,)
+MODULE_ROUTERS = (auth_router, workspaces_router)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
