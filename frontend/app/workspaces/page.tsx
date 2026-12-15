@@ -34,7 +34,7 @@ function Workspaces() {
   );
 
   return (
-    <div className="max-w-[1056px]">
+    <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageTitle>{t("nav.workspaces")}</PageTitle>
         {count > 0 && count < MAX_WORKSPACES && create}
@@ -71,7 +71,7 @@ function Workspaces() {
                       <li key={workspace.id}>
                         <Link
                           href={`/workspace/?id=${workspace.id}`}
-                          className="group flex h-full items-center gap-4 rounded-panel border bg-surface p-5 transition-[border-color,box-shadow] duration-150 hover:border-primary hover:shadow-lift"
+                          className="group flex h-full items-center gap-4 panel p-5 transition-[border-color,box-shadow] duration-150 hover:border-primary hover:shadow-lift"
                         >
                           <WorkspaceMark id={workspace.id} />
                           <span className="min-w-0 flex-1">

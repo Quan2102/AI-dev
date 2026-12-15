@@ -18,7 +18,7 @@ export function MasteryScales({ topics }: { topics: TopicMastery[] }) {
   const scoreText = useScoreText();
   return (
     <>
-      <ul className="divide-y rounded-panel border bg-surface px-4 md:px-5">
+      <ul className="divide-y panel px-4 md:px-5">
         {topics.map((item) => (
           <li
             key={item.topic.id}

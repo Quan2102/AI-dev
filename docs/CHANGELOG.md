@@ -18,7 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Local demo with Docker Compose, required CI checks and a deployment workflow that needs approval.
 - Reproducible source package with checksums (`scripts/package.sh`).
 - MIT licence for the code of this repository.
-- Refreshed visual design of the home page, workspaces and dashboard, with the same texts and functions.
+- Dark visual design with a top navigation and a three-column workspace: documents, conversation, sources with a quick quiz. A light theme stays available.
 
 ### Known limitations
 

@@ -22,8 +22,8 @@ export function NextStep({ workspaceId, recommendation, workspaceTitle, featured
     <section
       aria-labelledby={`next-${topic.id}`}
       className={cn(
-        "rounded-panel border p-5 md:p-6",
-        featured ? "border-transparent bg-band md:p-8" : "bg-surface",
+        "rounded-panel p-5 md:p-6",
+        featured ? "edge-answer md:p-8" : "panel",
       )}
     >
       {workspaceTitle && (

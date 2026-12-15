@@ -22,7 +22,7 @@ export function EvidenceScale({ score, className }: { score: number | null; clas
       ))}
       {score !== null && (
         <div
-          className="absolute top-2 left-0 h-1 rounded-full bg-primary"
+          className="absolute top-2 left-0 h-1 rounded-full bg-brand"
           style={{ width: `${score}%` }}
         />
       )}

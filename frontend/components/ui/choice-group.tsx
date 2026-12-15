@@ -8,7 +8,8 @@ type Choice<Value extends string> = { value: Value; label: string; hint?: string
 type Props<Value extends string> = {
   legend: string;
   choices: Choice<Value>[];
-  value: Value;
+  /** Null when nothing has been chosen yet. */
+  value: Value | null;
   onChange: (value: Value) => void;
   disabled?: boolean;
   hideLegend?: boolean;
@@ -27,7 +28,7 @@ export function ChoiceGroup<Value extends string>(props: Props<Value>) {
           <label
             key={choice.value}
             className={cn(
-              "flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-control bg-surface px-3 md:min-h-10",
+              "flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-control bg-raised px-3 md:min-h-10",
               "has-checked:border-primary has-checked:bg-soft has-checked:font-semibold",
               "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary has-disabled:cursor-default has-disabled:opacity-60",
             )}

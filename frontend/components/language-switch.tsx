@@ -17,7 +17,7 @@ export function LanguageSwitch({ onChange = setLocale }: { onChange?: (locale: L
           aria-pressed={locale === value}
           onClick={() => onChange(value)}
           className={cn(
-            "min-h-9 rounded-control px-2 text-[13px]",
+            "min-h-9 rounded-control px-2 text-[13px] whitespace-nowrap",
             locale === value ? "font-semibold text-ink" : "text-muted hover:text-ink",
           )}
         >

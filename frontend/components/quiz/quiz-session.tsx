@@ -23,7 +23,7 @@ export function QuizSession({ attemptId }: { attemptId: string }) {
     if (submitted) router.replace(`/results/?attempt=${attemptId}`);
   }, [submitted, attemptId, router]);
   return (
-    <div className="max-w-[720px]">
+    <div className="panel mx-auto max-w-[760px] p-5 md:p-8">
       <QueryView query={attempt}>
         {(data) => (data.state === "in_progress" ? <Session attempt={data} /> : null)}
       </QueryView>
@@ -95,6 +95,12 @@ function Session({ attempt }: { attempt: Attempt }) {
           {t("quiz.position", { index: index + 1, count: questions.length })}
         </p>
       </div>
+      <div aria-hidden className="mt-4 h-2 overflow-hidden rounded-full bg-line">
+        <div
+          className="bg-brand h-full rounded-full transition-[width] duration-150"
+          style={{ width: `${((questions.length - missing) / questions.length) * 100}%` }}
+        />
+      </div>
       <nav aria-label={t("quiz.questions")} className="mt-4">
         <ol className="flex flex-wrap gap-2">
           {questions.map(({ id, response }, position) => {
@@ -109,7 +115,7 @@ function Session({ attempt }: { attempt: Attempt }) {
                     index: position + 1,
                   })}
                   className={cn(
-                    "size-9 rounded-control border border-control bg-surface text-[13px] hover:bg-soft",
+                    "size-9 rounded-control border border-control bg-raised text-[13px] hover:bg-soft",
                     answered && "bg-soft font-semibold text-primary",
                     position === index && "border-2 border-primary",
                   )}
@@ -130,7 +136,7 @@ function Session({ attempt }: { attempt: Attempt }) {
           {question.options.map((option) => (
             <label
               key={option.id}
-              className="flex min-h-13 items-center gap-4 rounded-panel border border-control bg-surface px-5 py-3 has-checked:border-primary has-checked:bg-soft has-checked:shadow-[inset_0_0_0_1px_var(--primary)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+              className="flex min-h-13 items-center gap-4 rounded-panel border border-control bg-raised px-5 py-3 has-checked:border-primary has-checked:bg-soft has-checked:shadow-[inset_0_0_0_1px_var(--primary)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
             >
               <input
                 type="radio"

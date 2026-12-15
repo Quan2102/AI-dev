@@ -93,7 +93,7 @@ function Today({ studies }: { studies: Study[] }) {
           <h2 id="recent" className="mb-3">
             {t("dashboard.documents")}
           </h2>
-          <ul className="divide-y rounded-panel border bg-surface px-4 md:px-5">
+          <ul className="divide-y panel px-4 md:px-5">
             {documents.map((document) => (
               <li key={document.id} className="flex items-center justify-between gap-4 py-3.5">
                 <Link
@@ -114,7 +114,7 @@ function Today({ studies }: { studies: Study[] }) {
           <h2 id="quizzes" className="mb-3">
             {t("dashboard.quizzes")}
           </h2>
-          <ul className="divide-y rounded-panel border bg-surface px-4 md:px-5">
+          <ul className="divide-y panel px-4 md:px-5">
             {attempts.map(({ quiz, attempt }) => (
               <li key={attempt.id} className="flex items-center justify-between gap-4 py-3.5">
                 <Link
@@ -144,7 +144,7 @@ function Dashboard() {
   const workspaces = useWorkspaces();
   const studies = useStudies(workspaces.data ?? []);
   return (
-    <div className="max-w-[1056px]">
+    <div>
       <PageTitle className="mb-6">{t("dashboard.title")}</PageTitle>
       <QueryView query={workspaces}>
         {(items) =>

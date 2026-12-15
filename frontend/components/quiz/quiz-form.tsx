@@ -41,7 +41,7 @@ export function QuizForm({ workspaceId, suggestion, onReady }: Props) {
 
   return (
     <form
-      className="space-y-5 rounded-panel border bg-surface p-4 md:p-6"
+      className="space-y-5 panel p-4 md:p-6"
       onSubmit={(event) => {
         event.preventDefault();
         submit();

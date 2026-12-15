@@ -31,22 +31,40 @@ type Props = {
   children?: ReactNode;
 };
 
+/** A drawing of a page. It stands for the source and does not show its content. */
+function PageThumbnail() {
+  return (
+    <svg viewBox="0 0 36 46" aria-hidden className="float-right mt-2 ml-3 w-9">
+      <rect width="36" height="46" rx="4" fill="#f8fafc" />
+      <path
+        d="M7 9h14M7 15h22M7 19h22M7 23h18M7 31h22M7 35h22M7 39h12"
+        stroke="#94a3b8"
+        strokeWidth="1.5"
+      />
+      <path d="M7 27h22" stroke="#8b5cf6" strokeWidth="2.5" />
+    </svg>
+  );
+}
+
 export function MarginNote({ number, title, location, quote, active, children }: Props) {
   const label = useLocationLabel()(location);
   return (
     <li
       className={cn(
-        "border-l-[3px] py-0.5 pl-4 text-[13px] leading-5",
-        active ? "border-primary" : "border-line",
+        "rounded-control border bg-raised p-3.5 text-[13px] leading-5",
+        active && "border-primary shadow-lift",
       )}
       aria-current={active || undefined}
     >
       <p className="font-semibold break-words">
-        [{number}] {title}
+        <span className="text-cite">[{number}]</span> {title}
         {label && `, ${label}`}
       </p>
-      <blockquote className="mt-1 whitespace-pre-line break-words text-muted">
-        <span className={cn(active && "box-decoration-clone bg-marker py-0.5 text-ink")}>{quote}</span>
+      <PageThumbnail />
+      <blockquote className="mt-2 whitespace-pre-line break-words text-muted">
+        <span className={cn(active && "text-ink")}>
+          {quote}
+        </span>
       </blockquote>
       {children}
     </li>

@@ -38,7 +38,7 @@ export function ResultsView({ attempt }: { attempt: Attempt }) {
   const list = `/quiz/?workspace=${attempt.workspace_id}`;
 
   return (
-    <div className="max-w-[720px]">
+    <div className="mx-auto max-w-[760px]">
       <Link href={list} className="text-muted underline hover:text-ink">
         {t("tab.quizzes")}
       </Link>
@@ -110,7 +110,7 @@ function Review({ question, number }: { question: Question; number: number }) {
   const id = useId();
   const Icon = question.correct ? Check : X;
   return (
-    <article aria-labelledby={id} className="border-b py-6">
+    <article aria-labelledby={id} className="panel mt-4 p-5">
       <p
         className={cn(
           "flex items-center gap-1 text-[13px] leading-5 font-semibold",

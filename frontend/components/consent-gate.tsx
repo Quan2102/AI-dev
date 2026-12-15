@@ -19,7 +19,7 @@ export function ConsentGate({ children }: { children: ReactNode }) {
         profile.consent_at ? (
           children
         ) : (
-          <section className="rounded-panel border bg-surface p-4 md:p-6" aria-labelledby="consent">
+          <section className="panel p-4 md:p-6" aria-labelledby="consent">
             <h2 id="consent">{t("consent.title")}</h2>
             <p className="mt-2">{t(profile.demo ? "consent.demo" : "consent.live")}</p>
             <p className="mt-2 text-muted">{t("consent.keep")}</p>

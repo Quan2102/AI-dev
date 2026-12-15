@@ -31,9 +31,10 @@ export function getLocale(): Locale {
   return read(LOCALE_KEY) === "en" ? "en" : "vi";
 }
 
-export function getTheme(): Theme {
+/** Null until somebody chooses a theme on this device. The page is dark then. */
+export function getTheme(): Theme | null {
   const value = read(THEME_KEY);
-  return value === "light" || value === "dark" ? value : "system";
+  return value === "light" || value === "dark" || value === "system" ? value : null;
 }
 
 export const setLocale = (locale: Locale) => write(LOCALE_KEY, locale);
@@ -42,6 +43,7 @@ export const setTheme = (theme: Theme) => write(THEME_KEY, theme);
 export function applyPreferences() {
   const theme = getTheme();
   const dark =
+    theme === null ||
     theme === "dark" ||
     (theme === "system" && window.matchMedia?.("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -65,4 +67,4 @@ function subscribe(callback: () => void) {
 }
 
 export const useLocale = () => useSyncExternalStore(subscribe, getLocale, (): Locale => "vi");
-export const useTheme = () => useSyncExternalStore(subscribe, getTheme, (): Theme => "system");
+export const useTheme = () => useSyncExternalStore(subscribe, getTheme, () => null);

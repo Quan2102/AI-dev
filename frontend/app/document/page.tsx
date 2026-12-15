@@ -103,7 +103,7 @@ function DocumentView() {
   const id = params.get("id") ?? "";
   const document = useDocument(id);
   return (
-    <div className="max-w-[720px]">
+    <div className="mx-auto max-w-[760px]">
       <QueryView query={document}>
         {(data) => (
           <>

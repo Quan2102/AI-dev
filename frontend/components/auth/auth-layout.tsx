@@ -21,7 +21,7 @@ export function AuthLayout({ title, children, footer }: Props) {
         <LanguageSwitch />
       </header>
       <main id="main" className="mx-auto max-w-[448px] pt-8 pb-16 md:pt-14">
-        <div className="rounded-panel border bg-surface p-5 md:p-8">
+        <div className="panel p-5 shadow-lift md:p-8">
           <PageTitle>{title}</PageTitle>
           <div className="mt-6">{children}</div>
         </div>

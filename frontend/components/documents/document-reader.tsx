@@ -38,7 +38,7 @@ function Passages({ passages, citedChunk }: { passages: Passage[]; citedChunk: s
         {starts && <h3 className="mt-6 mb-2 font-semibold break-words">{heading}</h3>}
         <p className="text-base leading-7 break-words whitespace-pre-line">
           {isCited ? (
-            <mark className="box-decoration-clone rounded bg-soft px-1 text-ink">{text}</mark>
+            <mark className="box-decoration-clone rounded bg-marker px-1 text-ink">{text}</mark>
           ) : (
             text
           )}

@@ -80,7 +80,7 @@ export function ScoreHistory({ topic }: { topic: TopicMastery }) {
                 <span className="absolute inset-y-0 left-1/2 border-l border-control" />
               )}
               <span
-                className="absolute left-1/2 size-3.5 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-canvas bg-primary"
+                className="absolute left-1/2 size-3.5 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-surface bg-primary"
                 style={{ bottom: `${point.score}%` }}
               />
             </Link>

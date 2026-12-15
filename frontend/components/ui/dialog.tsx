@@ -8,9 +8,9 @@ import { useT } from "@/lib/i18n";
 import { Button } from "./button";
 import { Notice } from "./notice";
 
-const overlay = "fixed inset-0 z-40 bg-slate-900/50";
+const overlay = "fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm";
 const panel =
-  "fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-[440px] -translate-1/2 overflow-y-auto rounded-panel border bg-surface p-6 shadow-lg";
+  "fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-[440px] -translate-1/2 overflow-y-auto panel p-6 shadow-lg";
 
 /** "sheet" rises from the bottom edge; "drawer" opens at the left edge. */
 const placements = {

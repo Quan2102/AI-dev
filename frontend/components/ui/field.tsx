@@ -2,7 +2,7 @@ import { type ComponentProps, type ReactNode, useId } from "react";
 import { cn } from "@/lib/utils";
 
 export const controlStyles =
-  "w-full rounded-control border border-control bg-surface px-3 text-ink placeholder:text-muted aria-invalid:border-bad disabled:opacity-60";
+  "w-full rounded-control border border-control bg-raised px-3 text-ink placeholder:text-muted aria-invalid:border-bad disabled:opacity-60";
 
 type FieldProps = {
   label: string;

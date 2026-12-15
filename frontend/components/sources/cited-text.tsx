@@ -30,7 +30,7 @@ export function CitedText({ text, numbers, active, onSelect, className }: Props)
               onClick={() => onSelect(number)}
               aria-label={t("source.number", { number })}
               aria-pressed={active === number}
-              className="min-w-6 rounded px-0.5 text-[0.875em] font-semibold text-primary hover:bg-soft aria-pressed:bg-soft"
+              className="min-w-6 rounded-md bg-soft px-1 text-[0.875em] font-semibold text-cite hover:outline-1 hover:outline-cite aria-pressed:outline-1 aria-pressed:outline-cite"
             >
               [{number}]
             </button>

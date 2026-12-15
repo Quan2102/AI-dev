@@ -337,6 +337,29 @@ export const vi = {
     "Một câu hỏi, bài kiểm tra hoặc tài liệu mới thường dùng một lượt. Tóm tắt tài liệu dài và các lần thử lại dùng thêm lượt.",
 
   "app.demoLabel": "Thông báo bản demo",
+
+  "panel.documents": "Tài liệu & chủ đề",
+  "panel.search": "Tìm tài liệu",
+  "panel.ready": "{ready}/{total} đã phân tích",
+  "panel.noMatch": "Không có tài liệu nào khớp.",
+  "panel.topics": "Chủ đề",
+  "ai.gemini": "Gemini",
+  "ai.mock": "AI mô phỏng",
+  "ai.connected": "Đã kết nối",
+  "ai.down": "Đang gián đoạn",
+  "ai.out": "Hết lượt hôm nay",
+  "ai.left": "Còn {remaining}/{limit} lượt hôm nay",
+  "chat.thread": "Hội thoại",
+  "chip.summary": "Tóm tắt tài liệu",
+  "chip.quiz": "Tạo bài kiểm tra",
+  "chip.explain": "Giải thích thuật ngữ",
+  "chip.explainText": "Giải thích thuật ngữ: ",
+  "source.panel": "Nguồn trích dẫn",
+  "source.none": "Nguồn của câu trả lời sẽ hiện ở đây.",
+  "quick.title": "Bài kiểm tra nhanh",
+  "quick.invite": "Trả lời vài câu để biết bạn nhớ được bao nhiêu.",
+  "quick.understanding": "Độ hiểu bài",
+  "quick.basis": "Trung bình của {assessed}/{total} chủ đề đã kiểm tra.",
 } as const;
 
 export type MessageKey = keyof typeof vi;

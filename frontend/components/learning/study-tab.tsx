@@ -35,8 +35,8 @@ export function StudyTab({ workspaceId }: { workspaceId: string }) {
             </EmptyState>
           </div>
         ) : (
-          <div className="space-y-12">
-            <section aria-labelledby="activities" className="max-w-[720px]">
+          <div className="grid items-start gap-x-6 gap-y-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <section aria-labelledby="activities">
               <h2 id="activities" className="mb-3">
                 {t("study.activities")}
               </h2>
@@ -49,11 +49,11 @@ export function StudyTab({ workspaceId }: { workspaceId: string }) {
               </ol>
             </section>
             {ready.length > 0 && (
-              <section aria-labelledby="summaries" className="max-w-[720px]">
+              <section aria-labelledby="summaries">
                 <h2 id="summaries" className="mb-3">
                   {t("study.summaries")}
                 </h2>
-                <ul className="divide-y rounded-panel border bg-surface px-4 md:px-5">
+                <ul className="divide-y panel px-4 md:px-5">
                   {ready.map(({ id, filename }) => (
                     <li key={id} className="py-3">
                       <Link
@@ -67,7 +67,7 @@ export function StudyTab({ workspaceId }: { workspaceId: string }) {
                 </ul>
               </section>
             )}
-            <section aria-labelledby="mastery">
+            <section aria-labelledby="mastery" className="lg:col-span-2">
               <h2 id="mastery" className="mb-3">
                 {t("mastery.title")}
               </h2>

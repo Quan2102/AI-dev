@@ -19,6 +19,8 @@ for (const [theme, width] of [
     test.setTimeout(180_000);
     await page.setViewportSize({ width, height: 800 });
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    // The product is dark by default, so the light theme must be chosen to be scanned.
+    await page.addInitScript((value) => localStorage.setItem("sf-theme-v2", value), theme);
     const problems: string[] = [];
     const titles = new Map<string, string>();
     const visit = async (path: string, ready: string | RegExp) => {
@@ -28,6 +30,7 @@ for (const [theme, width] of [
       await expect(page).toHaveTitle(/.+ \| StudyFlow AI$/);
       titles.set(path, await page.title());
       problems.push(...(await scan(page, path)));
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await fitsWidth(page);
     };
 

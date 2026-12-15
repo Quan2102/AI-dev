@@ -22,7 +22,7 @@ function Quizzes({ workspaceId }: { workspaceId: string }) {
   const quizzes = useQuizzes(workspaceId);
   const open = (id: string) => router.push(`/quiz/?workspace=${workspaceId}&attempt=${id}`);
   return (
-    <div className="max-w-[720px]">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_440px]">
       <QueryView query={documents}>
         {(items) =>
           items.some(({ status }) => status === "ready") ? (
@@ -49,8 +49,8 @@ function Quizzes({ workspaceId }: { workspaceId: string }) {
           )
         }
       </QueryView>
-      <section className="mt-10">
-        <h2 className="mb-2">{t("quiz.yours")}</h2>
+      <section>
+        <h2 className="mb-3">{t("quiz.yours")}</h2>
         <QueryView query={quizzes}>
           {(items) => <QuizList quizzes={items} onReady={open} />}
         </QueryView>

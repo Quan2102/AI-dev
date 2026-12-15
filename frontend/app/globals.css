@@ -2,7 +2,7 @@
 
 :root {
   color-scheme: light;
-  --canvas: #f8fafc;
+  --canvas: #f5f6fd;
   --surface: #ffffff;
   --ink: #0f172a;
   --muted: #475569;
@@ -10,12 +10,16 @@
   --primary-strong: #4338ca;
   --on-primary: #ffffff;
   --soft: #eef2ff;
-  --line: #e2e8f0;
+  --line: #e2e6f3;
   --control: #7c8aa0;
   --ok: #047857;
   --warn: #b45309;
   --bad: #b91c1c;
-  --band: #eef2ff;
+  --raised: #f8f9fe;
+  --cite: #0369a1;
+  --edge: rgb(99 102 241 / 0.2);
+  --answer: #f3f1ff;
+  --answer-end: #faf5ff;
   --marker: #fef08a;
   --sky-tint: #e0f2fe;
   --sky-ink: #0369a1;
@@ -23,33 +27,41 @@
   --teal-ink: #0f766e;
   --plum-tint: #fae8ff;
   --plum-ink: #a21caf;
-  --lift: 0 1px 2px rgb(15 23 42 / 0.06), 0 16px 40px -20px rgb(49 46 129 / 0.28);
+  --lift: 0 1px 2px rgb(15 23 42 / 0.05), 0 16px 40px -20px rgb(79 70 229 / 0.35);
+  --ambient: rgb(99 102 241 / 0.12);
+  --ambient-end: rgb(139 92 246 / 0.1);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #0f172a;
-  --surface: #1e293b;
-  --ink: #f8fafc;
-  --muted: #cbd5e1;
+  --canvas: #0b0e17;
+  --surface: #111625;
+  --ink: #f1f4fb;
+  --muted: #a7b0c5;
   --primary: #a5b4fc;
   --primary-strong: #c7d2fe;
-  --on-primary: #0f172a;
-  --soft: #312e81;
-  --line: #334155;
-  --control: #7c8ca5;
-  --ok: #6ee7b7;
-  --warn: #fcd34d;
+  --on-primary: #ffffff;
+  --soft: #222850;
+  --line: #232a40;
+  --control: #66738f;
+  --ok: #34d399;
+  --warn: #fbbf24;
   --bad: #fca5a5;
-  --band: #1e1b4b;
-  --marker: #5c4d0c;
-  --sky-tint: #0c4a6e;
+  --raised: #171d30;
+  --cite: #7dd3fc;
+  --edge: rgb(129 140 248 / 0.2);
+  --answer: #1a2247;
+  --answer-end: #2a1d4d;
+  --marker: #2e3270;
+  --sky-tint: #0c3650;
   --sky-ink: #bae6fd;
-  --teal-tint: #134e4a;
+  --teal-tint: #113f3c;
   --teal-ink: #99f6e4;
-  --plum-tint: #701a75;
+  --plum-tint: #4a1a5c;
   --plum-ink: #f5d0fe;
-  --lift: 0 16px 40px -20px rgb(0 0 0 / 0.6);
+  --lift: 0 0 0 1px rgb(139 92 246 / 0.25), 0 20px 50px -20px rgb(99 102 241 / 0.55);
+  --ambient: rgb(59 91 219 / 0.22);
+  --ambient-end: rgb(139 92 246 / 0.18);
 }
 
 @theme inline {
@@ -66,7 +78,11 @@
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
-  --color-band: var(--band);
+  --color-raised: var(--raised);
+  --color-cite: var(--cite);
+  --color-edge: var(--edge);
+  --color-answer: var(--answer);
+  --color-answer-end: var(--answer-end);
   --color-marker: var(--marker);
   --color-sky-tint: var(--sky-tint);
   --color-sky-ink: var(--sky-ink);
@@ -77,7 +93,34 @@
   --shadow-lift: var(--lift);
   --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
   --radius-control: 10px;
-  --radius-panel: 12px;
+  --radius-panel: 14px;
+}
+
+/* The brand gradient. White text needs the darker pair to reach 4.5:1. */
+@utility bg-brand {
+  background-image: linear-gradient(100deg, #6366f1, #8b5cf6);
+}
+@utility bg-brand-text {
+  background-image: linear-gradient(100deg, #5b5fef, #8250f2);
+}
+/* A card: soft corners and a thin edge that glows faintly in the dark theme. */
+@utility panel {
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+/* A gradient edge around a plain or tinted face. */
+@utility edge-brand {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--face, var(--surface)), var(--face, var(--surface))) padding-box,
+    linear-gradient(100deg, #6366f1, #8b5cf6) border-box;
+}
+@utility edge-answer {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(120deg, var(--answer), var(--answer-end)) padding-box,
+    linear-gradient(120deg, #6366f1, #8b5cf6) border-box;
 }
 
 @layer base {
@@ -89,7 +132,10 @@
   }
   body {
     overflow-x: clip;
-    background: var(--canvas);
+    background:
+      radial-gradient(60rem 36rem at 88% -8rem, var(--ambient), transparent 70%) fixed,
+      radial-gradient(52rem 34rem at -6% 104%, var(--ambient-end), transparent 70%) fixed,
+      var(--canvas);
     color: var(--ink);
     font-size: 15px;
     line-height: 24px;

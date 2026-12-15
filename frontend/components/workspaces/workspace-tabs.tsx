@@ -19,18 +19,18 @@ type Props = { workspaceId: string; current: WorkspaceTab };
 export function WorkspaceTabs({ workspaceId, current }: Props) {
   const t = useT();
   return (
-    <nav aria-label={t("tab.label")} className="mt-6 overflow-x-auto border-b">
-      <ul className="flex gap-6">
+    <nav aria-label={t("tab.label")} className="mt-5 overflow-x-auto">
+      <ul className="flex gap-1.5 p-0.5">
         {TABS.map(({ id, label, href }) => (
           <li key={id}>
             <Link
               href={href(workspaceId)}
               aria-current={id === current ? "page" : undefined}
               className={cn(
-                "-mb-px block border-b-[3px] py-3 whitespace-nowrap outline-offset-[-2px]",
+                "block rounded-control border px-3.5 py-2 whitespace-nowrap outline-offset-[-2px] transition-colors duration-150",
                 id === current
-                  ? "border-primary font-semibold text-primary"
-                  : "border-transparent text-muted hover:border-control hover:text-ink",
+                  ? "border-primary/40 bg-soft font-semibold text-ink"
+                  : "border-transparent text-muted hover:bg-soft hover:text-ink",
               )}
             >
               {t(label)}

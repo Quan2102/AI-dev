@@ -62,7 +62,7 @@ export function WorkspaceFrame({ workspaceId, tab, children }: Props) {
         <>
           <WorkspaceHeader workspace={data} />
           <WorkspaceTabs workspaceId={workspaceId} current={tab} />
-          <div className="mt-6">{children}</div>
+          <div className="mt-4">{children}</div>
         </>
       )}
     </QueryView>

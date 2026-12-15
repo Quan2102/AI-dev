@@ -196,7 +196,7 @@ function AnalyticsScreen() {
   const t = useT();
   const workspaces = useWorkspaces();
   return (
-    <div className="max-w-[1056px]">
+    <div>
       <PageTitle className="mb-6">{t("nav.analytics")}</PageTitle>
       <QueryView query={workspaces}>{(items) => <Analytics workspaces={items} />}</QueryView>
     </div>

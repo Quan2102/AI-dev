@@ -58,7 +58,7 @@ function Settings({ profile }: { profile: Profile }) {
     month: "numeric",
   });
   return (
-    <div className="max-w-[720px]">
+    <div className="mx-auto max-w-[760px]">
       <PageTitle>{t("settings.title")}</PageTitle>
       <p className="mt-1 mb-8 break-words text-muted">{profile.email}</p>
       {update.isError && (
