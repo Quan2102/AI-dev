@@ -8,8 +8,11 @@ from app.adapters.ai.base import (
     AnswerDraft,
     InvalidAIOutput,
     Passage,
+    QuestionDraft,
+    QuizRequest,
     SectionDraft,
     Statement,
+    TopicDraft,
     Turn,
 )
 from app.adapters.ai.gemini import GeminiProvider
@@ -155,3 +158,36 @@ def test_summary_sections_are_read_from_structured_output():
 
     sections = provider(handle).summarize([Passage("…")], mode="exam_review", locale="vi")
     assert sections == [SectionDraft("RSA", [Statement("RSA dùng hai khóa.", [1])])]
+
+
+def test_topics_and_quiz_questions_are_read_from_structured_output():
+    question = {
+        "type": "mcq",
+        "topic": 1,
+        "prompt": "Gì?",
+        "options": ["a", "b", "c", "d"],
+        "correct": 2,
+        "explanation": "Vì…",
+        "sources": [1],
+    }
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        data = json.loads(json.loads(request.content)["contents"][0]["parts"][0]["text"])
+        if "topics" not in data:
+            return generated({"topics": [{"label": "RSA", "sources": [1]}]})
+        assert data["topics"] == [{"number": 1, "label": "RSA"}]
+        assert data["passages"][0]["topics"] == [1]
+        assert data["avoid"] == ["Cũ?"]
+        return generated({"questions": [question]})
+
+    gemini = provider(handle)
+    assert gemini.topics([Passage("…")], locale="vi") == [TopicDraft("RSA", [1])]
+    request = QuizRequest(
+        topics=["RSA"],
+        passage_topics=[{1}],
+        difficulty="hard",
+        count=5,
+        types=("mcq",),
+        avoid=["Cũ?"],
+    )
+    assert gemini.quiz([Passage("…")], request, locale="vi") == [QuestionDraft(**question)]

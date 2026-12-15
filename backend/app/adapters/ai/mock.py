@@ -9,7 +9,16 @@ import math
 import re
 from collections import Counter
 
-from app.adapters.ai.base import AnswerDraft, Passage, SectionDraft, Statement, Turn
+from app.adapters.ai.base import (
+    AnswerDraft,
+    Passage,
+    QuestionDraft,
+    QuizRequest,
+    SectionDraft,
+    Statement,
+    TopicDraft,
+    Turn,
+)
 from app.core.config import SCHEMA_EMBEDDING_DIMENSION
 from app.core.text import fold, sentences, words
 
@@ -34,6 +43,25 @@ def exact_words(text: str) -> set[str]:
         for word in re.findall(r"\w+", text.lower())
         if fold(word) not in STOPWORDS and len(word) > 1
     }
+
+
+def phrases(text: str) -> list[str]:
+    """Pairs of neighboring content words, such as "số nguyên"."""
+    pairs = re.findall(r"(?=\b(\w+ \w+)\b)", text)
+    return [
+        pair
+        for pair in dict.fromkeys(pairs)
+        if all(len(word) > 1 and fold(word) not in STOPWORDS for word in pair.split())
+    ]
+
+
+def main_term(text: str) -> str:
+    """An abbreviation such as RSA, else the most frequent phrase, else the first words."""
+    for found in (re.findall(r"\b[A-Z][A-Z0-9]+\b", text), re.findall(r"(?=\b(\w+ \w+)\b)", text)):
+        usable = [term for term in found if len(content_words(term)) == len(term.split())]
+        if usable:
+            return Counter(usable).most_common(1)[0][0]
+    return " ".join(text.split()[:6])[:80]
 
 
 def without_markers(text: str) -> str:
@@ -117,3 +145,65 @@ class MockAIProvider:
                 Statement(without_markers(text), [position]) for text in found[:per_passage]
             )
         return sections
+
+    def topics(self, passages: list[Passage], *, locale: str) -> list[TopicDraft]:
+        """Use section titles, or the main term of a passage without one."""
+        sources: dict[str, list[int]] = {}
+        for position, passage in enumerate(passages, start=1):
+            label = (passage.section or main_term(passage.text))[:80]
+            sources.setdefault(label, []).append(position)
+        return [TopicDraft(label, positions) for label, positions in sources.items()]
+
+    def quiz(
+        self, passages: list[Passage], request: QuizRequest, *, locale: str
+    ) -> list[QuestionDraft]:
+        """Blank out a phrase, or replace it to make a false statement."""
+        vietnamese = locale == "vi"
+        blank_label = "Điền vào chỗ trống" if vietnamese else "Fill in the blank"
+        quote_label = "Tài liệu viết" if vietnamese else "The document says"
+        quoted = [
+            (order, position, sentence)
+            for position, passage in enumerate(passages, start=1)
+            for order, sentence in enumerate(sentences(passage.text))
+            if len(sentence.split()) > 6
+        ]
+        # Take turns between passages, and use a sentence again only when all have been used.
+        candidates = [
+            (rank, order, position, sentence, phrase)
+            for order, position, sentence in quoted
+            for rank, phrase in enumerate(reversed(phrases(sentence)))
+        ]
+        candidates.sort(key=lambda item: item[:3])
+        pool = list(dict.fromkeys(item[4] for item in candidates))
+        used = set(request.avoid)
+        drafts: list[QuestionDraft] = []
+        for index, (_, _, position, sentence, phrase) in enumerate(candidates):
+            if len(drafts) == request.count:
+                break
+            rotated = pool[index % len(pool) :] + pool[: index % len(pool)]
+            others = [item for item in rotated if item.lower() not in sentence.lower()][:3]
+            if len({item.lower() for item in others}) < 3:
+                continue
+            kind = request.types[len(drafts) % len(request.types)]
+            correct = 0
+            if kind == "mcq":
+                blank = sentence.replace(phrase, "_____", 1)
+                prompt = f"{blank_label}: {blank}"
+            else:
+                correct = int(index % 3 != 0)
+                prompt = sentence.replace(phrase, others[0], 1) if correct else sentence
+            if prompt in used:
+                continue
+            used.add(prompt)
+            drafts.append(
+                QuestionDraft(
+                    type=kind,
+                    topic=min(request.passage_topics[position - 1]),
+                    prompt=prompt,
+                    options=[phrase, *others] if kind == "mcq" else [],
+                    correct=correct,
+                    explanation=f"{quote_label}: {sentence}",
+                    sources=[position],
+                )
+            )
+        return drafts

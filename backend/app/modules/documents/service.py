@@ -4,14 +4,27 @@ import hashlib
 import logging
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.container import Services
 from app.core.errors import AppError, not_found
-from app.models import Chunk, Document, Job, Message, MessageSource, Workspace
+from app.models import (
+    Chunk,
+    Document,
+    Job,
+    Message,
+    MessageSource,
+    Question,
+    QuestionSource,
+    Quiz,
+    Topic,
+    TopicSource,
+    Workspace,
+)
 from app.modules.auth.service import require_consent
 from app.modules.documents.validation import clean_filename, detect_type
+from app.modules.ingestion.topics import lock_topics
 from app.modules.workspaces.service import lock_owner, owned_workspace
 
 logger = logging.getLogger("studyflow.documents")
@@ -130,7 +143,7 @@ def delete_document(services: Services, user_id: UUID, document_id: UUID) -> Non
     with services.database.session() as session:
         document = owned_document(session, user_id, document_id)
         document.status = "deleting"
-        withdraw_derived(session, document_id)
+        withdraw_derived(session, document)
         queue_job(session, document, "delete")
     try:
         purge_document(services, document_id)
@@ -138,9 +151,31 @@ def delete_document(services: Services, user_id: UUID, document_id: UUID) -> Non
         logger.warning("document cleanup deferred: %s", exc.code)
 
 
-def withdraw_derived(session: Session, document_id: UUID) -> None:
+def withdraw_derived(session: Session, document: Document) -> None:
     """Remove content that relies on the document but is not deleted with its row."""
-    citing = select(MessageSource.message_id).join(Chunk).where(Chunk.document_id == document_id)
+    chunk_ids = select(Chunk.id).where(Chunk.document_id == document.id)
+    lock_topics(session, document.workspace_id)
+    # A quiz with a missing question could not be graded fairly, so the whole quiz goes.
+    affected = (
+        select(Question.quiz_id)
+        .join(QuestionSource, QuestionSource.question_id == Question.id)
+        .where(QuestionSource.chunk_id.in_(chunk_ids))
+    )
+    session.execute(
+        delete(Quiz).where(Quiz.id.in_(affected)).execution_options(synchronize_session=False)
+    )
+    session.execute(
+        delete(TopicSource)
+        .where(TopicSource.chunk_id.in_(chunk_ids))
+        .execution_options(synchronize_session=False)
+    )
+    with_source = select(TopicSource.topic_id)
+    session.execute(
+        delete(Topic)
+        .where(Topic.workspace_id == document.workspace_id, Topic.id.not_in(with_source))
+        .execution_options(synchronize_session=False)
+    )
+    citing = select(MessageSource.message_id).where(MessageSource.chunk_id.in_(chunk_ids))
     session.execute(
         update(Message)
         .where(Message.id.in_(citing))

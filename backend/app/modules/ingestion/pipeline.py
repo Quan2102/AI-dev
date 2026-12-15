@@ -1,11 +1,14 @@
-"""Process one uploaded document: parse, chunk, embed, then store everything at once."""
+"""Process one uploaded document: parse, chunk, embed, find topics, then store it all at once."""
 
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 
+from app.adapters.ai.base import Passage
 from app.core.container import Services
-from app.models import Chunk, Document
+from app.models import Chunk, Document, Profile, Workspace
+from app.modules.generation import generate
 from app.modules.ingestion.chunking import ChunkDraft, chunk
 from app.modules.ingestion.parsing import parse
+from app.modules.ingestion.topics import save_topics, validate_topics
 from app.modules.jobs.service import ClaimedJob, complete, heartbeat
 
 EMBEDDING_BATCH = 50
@@ -19,6 +22,11 @@ def embedding_text(draft: ChunkDraft) -> str:
 def ingest(services: Services, claimed: ClaimedJob) -> None:
     with services.database.session() as session:
         document = session.get_one(Document, claimed.document_id)
+        locale = session.scalar(
+            select(Profile.locale)
+            .join(Workspace, Workspace.owner_id == Profile.user_id)
+            .where(Workspace.id == document.workspace_id)
+        )
     data = services.storage.get(document.object_key)
     parsed = parse(data, document.mime)
     drafts = chunk(parsed.segments)
@@ -30,11 +38,18 @@ def ingest(services: Services, claimed: ClaimedJob) -> None:
         batch = drafts[first : first + EMBEDDING_BATCH]
         vectors += services.ai.embed([embedding_text(draft) for draft in batch])
 
+    heartbeat(services.database, claimed)
+    passages = [Passage(draft.text, draft.section) for draft in drafts]
+    topics = generate(
+        lambda: services.ai.topics(passages, locale=locale),
+        lambda found: validate_topics(found, len(passages)),
+    )
+
     with services.database.session() as session:
         # Fencing first: a worker that lost its lease must not replace newer chunks.
         complete(session, claimed)
         session.execute(delete(Chunk).where(Chunk.document_id == document.id))
-        session.add_all(
+        chunks = [
             Chunk(
                 document_id=document.id,
                 ordinal=draft.ordinal,
@@ -48,5 +63,8 @@ def ingest(services: Services, claimed: ClaimedJob) -> None:
                 embedding_model=services.ai.embedding_model,
             )
             for draft, vector in zip(drafts, vectors, strict=True)
-        )
+        ]
+        session.add_all(chunks)
+        session.flush()
+        save_topics(session, document.workspace_id, topics, [chunk.id for chunk in chunks])
         session.get_one(Document, document.id).page_count = parsed.page_count

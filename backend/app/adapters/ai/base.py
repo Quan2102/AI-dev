@@ -47,6 +47,36 @@ class SectionDraft:
 
 
 @dataclass(frozen=True)
+class TopicDraft:
+    label: str
+    sources: list[int]
+
+
+@dataclass(frozen=True)
+class QuizRequest:
+    topics: list[str]
+    # For each passage, the numbers of its topics. Both start at 1.
+    passage_topics: list[set[int]]
+    difficulty: str
+    count: int
+    types: tuple[str, ...]
+    # Prompts of earlier questions, so a new quiz asks something else.
+    avoid: list[str]
+
+
+@dataclass(frozen=True)
+class QuestionDraft:
+    type: str
+    topic: int
+    prompt: str
+    # Four texts for "mcq". Ignored for "true_false", where 0 means true and 1 means false.
+    options: list[str]
+    correct: int
+    explanation: str
+    sources: list[int]
+
+
+@dataclass(frozen=True)
 class Turn:
     role: str
     text: str
@@ -67,3 +97,11 @@ class AIProvider(Protocol):
 
     def summarize(self, passages: list[Passage], *, mode: str, locale: str) -> list[SectionDraft]:
         """Summarize the passages. Every statement names the passages that support it."""
+
+    def topics(self, passages: list[Passage], *, locale: str) -> list[TopicDraft]:
+        """Name what a learner can be tested on, with the passages about each topic."""
+
+    def quiz(
+        self, passages: list[Passage], request: QuizRequest, *, locale: str
+    ) -> list[QuestionDraft]:
+        """Write questions whose answers are stated in the passages."""

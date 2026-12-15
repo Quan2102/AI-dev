@@ -14,8 +14,11 @@ from app.adapters.ai.base import (
     AnswerDraft,
     InvalidAIOutput,
     Passage,
+    QuestionDraft,
+    QuizRequest,
     SectionDraft,
     Statement,
+    TopicDraft,
     Turn,
     provider_unavailable,
 )
@@ -58,6 +61,35 @@ class _Summary(_Strict):
     sections: list[_Section]
 
 
+class _Topic(_Strict):
+    label: str
+    sources: list[int]
+
+
+class _Topics(_Strict):
+    topics: list[_Topic]
+
+
+class _Question(_Strict):
+    type: str
+    topic: int
+    prompt: str
+    options: list[str]
+    correct: int
+    explanation: str
+    sources: list[int]
+
+
+class _Quiz(_Strict):
+    questions: list[_Question]
+
+
+DIFFICULTY_TASKS = {
+    "easy": "Ask the learner to recall facts stated directly.",
+    "medium": "Ask the learner to explain or compare ideas.",
+    "hard": "Ask the learner to apply or combine ideas, without needing outside facts.",
+}
+
 SUMMARY_TASKS = {
     "quick": "Give the 3 to 6 most important points.",
     "detailed": "Cover every main idea in order, with 2 to 5 points per section.",
@@ -74,6 +106,19 @@ STATEMENT_SCHEMA = {
     },
     "required": ["text", "sources"],
 }
+
+
+_INTEGERS = {"type": "ARRAY", "items": {"type": "INTEGER"}}
+
+
+def _list_schema(name: str, properties: dict[str, Any]) -> dict[str, Any]:
+    """An object with one list, whose items have only required properties."""
+    item = {"type": "OBJECT", "properties": properties, "required": list(properties)}
+    return {
+        "type": "OBJECT",
+        "properties": {name: {"type": "ARRAY", "items": item}},
+        "required": [name],
+    }
 
 
 def _numbered(passages: list[Passage]) -> list[dict[str, Any]]:
@@ -245,6 +290,58 @@ class GeminiProvider:
             )
             for section in result.sections
         ]
+
+    def topics(self, passages: list[Passage], *, locale: str) -> list[TopicDraft]:
+        result = self._generate(
+            'List 3 to 8 study topics covered by "passages". Give each a short, specific label '
+            "and the numbers of the passages about it.",
+            locale,
+            {"passages": _numbered(passages)},
+            _list_schema("topics", {"label": {"type": "STRING"}, "sources": _INTEGERS}),
+            _Topics,
+        )
+        return [TopicDraft(topic.label, topic.sources) for topic in result.topics]
+
+    def quiz(
+        self, passages: list[Passage], request: QuizRequest, *, locale: str
+    ) -> list[QuestionDraft]:
+        data = [
+            passage | {"topics": sorted(topics)}
+            for passage, topics in zip(_numbered(passages), request.passage_topics, strict=True)
+        ]
+        result = self._generate(
+            f'Write exactly {request.count} different questions about "topics", using these '
+            f"types: {', '.join(request.types)}. {DIFFICULTY_TASKS[request.difficulty]} "
+            "Give every question one topic number, a supporting passage about that topic in "
+            '"sources", and an explanation based on that passage. For "mcq" write four distinct '
+            "options of which exactly one is right, and put its position, starting at 0, in "
+            '"correct". For "true_false" write a statement, leave "options" empty, and set '
+            '"correct" to 0 when it is true or 1 when it is false. Options are shuffled later, so '
+            'never refer to them by letter or position. Do not repeat a question from "avoid".',
+            locale,
+            {
+                "topics": [
+                    {"number": number, "label": label}
+                    for number, label in enumerate(request.topics, start=1)
+                ],
+                "passages": data,
+                "avoid": request.avoid,
+            },
+            _list_schema(
+                "questions",
+                {
+                    "type": {"type": "STRING", "enum": list(request.types)},
+                    "topic": {"type": "INTEGER"},
+                    "prompt": {"type": "STRING"},
+                    "options": {"type": "ARRAY", "items": {"type": "STRING"}},
+                    "correct": {"type": "INTEGER"},
+                    "explanation": {"type": "STRING"},
+                    "sources": _INTEGERS,
+                },
+            ),
+            _Quiz,
+        )
+        return [QuestionDraft(**question.model_dump()) for question in result.questions]
 
 
 def _unit(vector: list[float]) -> list[float]:
