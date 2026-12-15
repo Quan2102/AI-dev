@@ -35,7 +35,11 @@ def not_found() -> AppError:
 def error_response(
     request: Request, status: int, code: str, message: str, retry_after: int | None = None
 ) -> JSONResponse:
-    headers = {"Retry-After": str(retry_after)} if retry_after is not None else None
+    headers = {}
+    if retry_after is not None:
+        headers["Retry-After"] = str(retry_after)
+    if status == 401:
+        headers["WWW-Authenticate"] = "Bearer"
     request_id = getattr(request.state, "request_id", "")
     content = {"code": code, "message": message, "request_id": request_id}
     return JSONResponse(content, status_code=status, headers=headers)
