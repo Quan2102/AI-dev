@@ -30,14 +30,14 @@ Base path `/api/v1`. Every route needs `Authorization: Bearer <token>`; only `/h
 | GET, POST `/workspaces` | `{title}` | List; 201 |
 | GET, PATCH, DELETE `/workspaces/{id}` | `{title}` | Workspace; 204 |
 | GET, POST `/workspaces/{id}/documents` | multipart `file` | List; 202 `{document, job_id}` |
-| GET `/documents/{id}` | `?include=content` | Status, and extracted passages when asked |
+| GET `/documents/{id}` | `?include=content,summaries` | Status; extracted passages and saved summaries when asked |
 | DELETE `/documents/{id}` | – | 204 |
 | GET `/documents/{id}/source` | – | `{url, expires_at}` |
 | POST `/documents/{id}/retry` | – | 202 `{document, job_id}` |
 | GET `/jobs/{id}` | – | `{id, document_id, state, attempts, error_code}` |
 | GET, POST `/workspaces/{id}/conversations` | `{title?}` | List; 201 |
 | GET, POST `/conversations/{id}/messages` | `{text}` | History; 201 `{question, answer}` |
-| GET, POST `/documents/{id}/summaries` | `{mode}` | Saved summaries; 201 |
+| POST `/documents/{id}/summaries` | `{mode}` | 201 summary |
 | GET, POST `/workspaces/{id}/quizzes` | `{topic_id?, difficulty, count, types}` | List; 201 without keys |
 | POST `/quizzes/{id}/attempts` | – | 201, or 200 with the open attempt |
 | GET, PATCH `/attempts/{id}` | `{answers: {question_id: option_id \| null}}` | Attempt; keys only after submission |
@@ -46,7 +46,7 @@ Base path `/api/v1`. Every route needs `Authorization: Bearer <token>`; only `/h
 | GET `/workspaces/{id}/recommendations` | – | Ranked activities with reasons |
 | GET `/health/live`, `/health/ready` | outside the prefix | Process; database and schema |
 
-`GET /documents/{id}/summaries` is the one addition to PRD §9: F06 requires a saved summary to be readable again. It awaits owner approval with ADR 0003.
+Saved summaries and extracted text are read through `GET /documents/{id}?include=…`, so the route list is exactly PRD §9.
 
 ## Examples
 

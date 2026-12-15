@@ -1,0 +1,36 @@
+# Secrets. Only the template is tracked.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.dump
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Reports and local data
+test-results/
+playwright-report/
+junit*.xml
+/dist/
+/data/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.superpowers/

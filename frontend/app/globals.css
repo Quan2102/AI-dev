@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --canvas: #f8fafc;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --primary: #4f46e5;
+  --on-primary: #ffffff;
+  --soft: #eef2ff;
+  --line: #e2e8f0;
+  --control: #7c8aa0;
+  --ok: #047857;
+  --warn: #b45309;
+  --bad: #b91c1c;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0f172a;
+  --surface: #1e293b;
+  --ink: #f8fafc;
+  --muted: #cbd5e1;
+  --primary: #a5b4fc;
+  --on-primary: #0f172a;
+  --soft: #312e81;
+  --line: #334155;
+  --control: #7c8ca5;
+  --ok: #6ee7b7;
+  --warn: #fcd34d;
+  --bad: #fca5a5;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --radius-control: 10px;
+  --radius-panel: 12px;
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  html {
+    scroll-padding-top: 80px;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1 {
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 650;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 600;
+  }
+  @media (width >= 48rem) {
+    h1 {
+      font-size: 28px;
+      line-height: 36px;
+    }
+  }
+  button:not(:disabled),
+  label:has(input) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

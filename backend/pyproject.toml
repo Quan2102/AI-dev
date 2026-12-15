@@ -1,0 +1,40 @@
+[project]
+name = "studyflow-backend"
+version = "0.1.0"
+description = "StudyFlow AI API: grounded, personalized learning from documents"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.34",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",
+    "pgvector>=0.3.6",
+    "pydantic-settings>=2.7",
+    "pyjwt[crypto]>=2.10",
+    "python-multipart>=0.0.20",
+    "httpx>=0.28",
+    "pymupdf>=1.25",
+    "python-docx>=1.1.2",
+]
+
+[project.optional-dependencies]
+dev = ["httpx2", "pytest>=8.3", "ruff>=0.9", "pip-audit>=2.7"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "SIM", "RUF", "PT"]
+# RUF001-003 flag Vietnamese punctuation and mathematical signs as ambiguous.
+ignore = ["RUF001", "RUF002", "RUF003", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
