@@ -19,9 +19,11 @@ from app.modules.auth.router import build_demo_auth_router
 from app.modules.auth.router import router as auth_router
 from app.modules.demo import build_demo_file_router
 from app.modules.documents.router import router as documents_router
+from app.modules.jobs.router import router as jobs_router
+from app.modules.jobs.worker import Worker
 from app.modules.workspaces.router import router as workspaces_router
 
-MODULE_ROUTERS = (auth_router, workspaces_router, documents_router)
+MODULE_ROUTERS = (auth_router, workspaces_router, documents_router, jobs_router)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -31,7 +33,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         logging.getLogger("studyflow").setLevel(logging.INFO)
+        # Tests run jobs explicitly, so that their order is deterministic.
+        worker = None if settings.app_env == "test" else Worker(services)
+        if worker:
+            worker.start()
         yield
+        if worker:
+            worker.stop()
         services.database.dispose()
 
     app = FastAPI(
