@@ -1,0 +1,103 @@
+# One-command local demo: docker compose up --build
+# Demo accounts, local file storage and the mock AI need no credentials.
+# Ports bind to loopback only. Override defaults in .env; see .env.example.
+name: studyflow
+
+x-backend-environment: &backend-environment
+  APP_ENV: ${APP_ENV:-local}
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-studyflow}:${POSTGRES_PASSWORD:-studyflow}@db:5432/${POSTGRES_DB:-studyflow}
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg17@sha256:3e8b3adfd27b5707128f60956f62a793c3c9326ea8cfaf0eab7adccb5d700b21
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-studyflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-studyflow}
+      POSTGRES_DB: ${POSTGRES_DB:-studyflow}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      # Checking over TCP ignores the temporary server that runs during first initialization.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrations:
+    build: ./backend
+    image: studyflow-backend:local
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      <<: *backend-environment
+    networks: [internal]
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build: ./backend
+    image: studyflow-backend:local
+    environment:
+      <<: *backend-environment
+      AUTH_ADAPTER: ${AUTH_ADAPTER:-demo}
+      STORAGE_ADAPTER: ${STORAGE_ADAPTER:-local}
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      EMBEDDING_DIMENSION: ${EMBEDDING_DIMENSION:-768}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_JWT_ISSUER: ${SUPABASE_JWT_ISSUER:-}
+      SUPABASE_JWT_AUDIENCE: ${SUPABASE_JWT_AUDIENCE:-authenticated}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-documents}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AI_GENERATION_MODEL: ${AI_GENERATION_MODEL:-}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-30}
+      GLOBAL_DAILY_GENERATION_LIMIT: ${GLOBAL_DAILY_GENERATION_LIMIT:-200}
+      GLOBAL_DAILY_EMBEDDING_LIMIT: ${GLOBAL_DAILY_EMBEDDING_LIMIT:-500}
+      USER_DAILY_GENERATION_LIMIT: ${USER_DAILY_GENERATION_LIMIT:-20}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-5242880}
+      DEMO_SIGNING_KEY: ${DEMO_SIGNING_KEY:-local-demo-signing-key-not-for-production}
+      DEMO_DATA_DIR: /data
+    volumes:
+      - demo-data:/data
+    networks: [internal, edge]
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}
+    image: studyflow-frontend:local
+    networks: [edge]
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  internal:
+    internal: true
+  edge:
+
+volumes:
+  db-data:
+  demo-data:

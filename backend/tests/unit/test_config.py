@@ -25,7 +25,9 @@ def make(**values: object) -> Settings:
     return Settings(_env_file=None, **values)
 
 
-def test_local_defaults_need_no_credentials():
+def test_local_defaults_need_no_credentials(monkeypatch: pytest.MonkeyPatch):
+    for name in Settings.model_fields:
+        monkeypatch.delenv(name.upper(), raising=False)
     settings = make()
     assert settings.app_env == "local"
     assert settings.ai_provider == "mock"
