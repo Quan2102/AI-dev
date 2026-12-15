@@ -50,6 +50,12 @@ function Settings({ profile }: { profile: Profile }) {
     mutationFn: () => api<unknown>("/me/export"),
     onSuccess: download,
   });
+  const resetTime = new Date(profile.quota.resets_at).toLocaleString(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    day: "numeric",
+    month: "numeric",
+  });
   return (
     <div className="max-w-[720px]">
       <h1>{t("settings.title")}</h1>
@@ -85,6 +91,17 @@ function Settings({ profile }: { profile: Profile }) {
             }}
           />
         </div>
+      </Section>
+
+      <Section title={t("settings.quota")}>
+        <p>
+          {t("settings.quotaLeft", {
+            remaining: profile.quota.remaining,
+            limit: profile.quota.limit,
+          })}{" "}
+          {t("settings.quotaReset", { time: resetTime })}
+        </p>
+        <p className="mt-2 text-muted">{t("settings.quotaCost")}</p>
       </Section>
 
       <Section title={t("settings.privacy")}>

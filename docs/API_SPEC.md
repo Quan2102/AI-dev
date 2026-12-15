@@ -6,18 +6,18 @@ Base path `/api/v1`. Every route needs `Authorization: Bearer <token>`; only `/h
 
 - Errors: `{"code": "quota_exceeded", "message": "…", "request_id": "…"}`. `code` is stable; the interface translates it.
 - Lists: `{"items": […], "next_cursor": "…" | null}` with `?cursor=&limit=` (1–50, default 20), newest first.
-- Generation routes accept `Idempotency-Key` (up to 100 characters). Repeating a completed key returns the stored result and costs no quota. A key still in progress returns 409.
+- Generation routes accept `Idempotency-Key` (up to 100 characters). Repeating a completed key returns the stored result and costs no quota. A key still in progress returns 409 `request_in_progress`. A key belongs to one learner, operation and target; a failed request may be repeated with the same key.
 - `429` and retryable `503` responses carry `Retry-After` in seconds.
 
 | Status | Meaning |
 |---|---|
 | 401 | Missing, malformed or expired token |
 | 404 | Not found, or owned by someone else |
-| 409 | Conflict: `limit_reached`, `document_not_ready`, `already_submitted`, `consent_required`, … |
+| 409 | Conflict: `limit_reached`, `document_not_ready`, `no_ready_documents`, `not_enough_content`, `source_changed`, `already_submitted`, `consent_required`, `request_in_progress` |
 | 413 | File above the limit |
 | 422 | Validation: `unsupported_file`, `invalid_request`, … |
-| 429 | Quota or rate limit |
-| 503 | Provider or storage unavailable |
+| 429 | `quota_exceeded` (the learner), `service_quota_exceeded` (everyone), `rate_limited` |
+| 503 | `ai_unavailable`, `ai_invalid_output`, `request_expired`, `storage_unavailable`, `auth_unavailable` |
 
 ## Routes
 
@@ -38,7 +38,7 @@ Base path `/api/v1`. Every route needs `Authorization: Bearer <token>`; only `/h
 | GET, POST `/workspaces/{id}/conversations` | `{title?}` | List; 201 |
 | GET, POST `/conversations/{id}/messages` | `{text}` | History; 201 `{question, answer}` |
 | POST `/documents/{id}/summaries` | `{mode}` | 201 summary |
-| GET, POST `/workspaces/{id}/quizzes` | `{topic_id?, difficulty, count, types}` | List; 201 without keys |
+| GET, POST `/workspaces/{id}/quizzes` | `{topic_id?, difficulty, count, types}` | List with the attempts of each quiz, newest first; 201 without keys |
 | POST `/quizzes/{id}/attempts` | – | 201, or 200 with the open attempt |
 | GET, PATCH `/attempts/{id}` | `{answers: {question_id: option_id \| null}}` | Attempt; keys only after submission |
 | POST `/attempts/{id}/submit` | – | Graded attempt |
@@ -47,6 +47,16 @@ Base path `/api/v1`. Every route needs `Authorization: Bearer <token>`; only `/h
 | GET `/health/live`, `/health/ready` | outside the prefix | Process; database and schema |
 
 Saved summaries and extracted text are read through `GET /documents/{id}?include=…`, so the route list is exactly PRD §9.
+
+## Quotas
+
+One unit is one call to the AI provider, including every retry. A day starts at 00:00 UTC.
+
+- Generation: 20 calls per learner and a shared limit. The calls a request needs are reserved before any work starts. Calls that reached the provider stay counted even when they fail; the rest are released.
+- Embedding: one unit per batch or question, with a shared limit only.
+- A crash leaves its reservation behind. After 15 minutes it is counted as used.
+- `GET /me` returns `quota: {limit, used, remaining, resets_at}` for generation.
+- A document uploaded after the limit is reached stays `queued` with that `error_code` until the next day.
 
 ## Examples
 

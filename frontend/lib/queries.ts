@@ -4,6 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useRef } from "react";
 import { api } from "./api";
 import type {
   Attempt,
@@ -38,6 +39,31 @@ export const keys = {
   attempt: (id: string) => ["attempts", id] as const,
   messages: (conversationId: string) => ["messages", conversationId] as const,
 };
+
+/**
+ * Send a paid AI request. Repeating the same request after a failure sends the same key, so
+ * an answer that was lost on the way is returned instead of being generated and charged again.
+ */
+function useGenerate() {
+  const client = useQueryClient();
+  const failed = useRef<{ request: string; key: string } | null>(null);
+  return async <T,>(path: string, json: unknown): Promise<T> => {
+    const request = `${path} ${JSON.stringify(json)}`;
+    const key = failed.current?.request === request ? failed.current.key : crypto.randomUUID();
+    failed.current = { request, key };
+    try {
+      const result = await api<T>(path, {
+        method: "POST",
+        json,
+        headers: { "Idempotency-Key": key },
+      });
+      failed.current = null;
+      return result;
+    } finally {
+      void client.invalidateQueries({ queryKey: keys.me });
+    }
+  };
+}
 
 /** Pilot limits keep every list under one page of 50. */
 const all = "?limit=50";
@@ -132,9 +158,10 @@ export const useSummaries = (documentId: string) =>
 
 export function useCreateSummary(documentId: string) {
   const client = useQueryClient();
+  const generate = useGenerate();
   return useMutation({
     mutationFn: (mode: SummaryMode) =>
-      api<Summary>(`/documents/${documentId}/summaries`, { method: "POST", json: { mode } }),
+      generate<Summary>(`/documents/${documentId}/summaries`, { mode }),
     onSuccess: () =>
       client.invalidateQueries({ queryKey: [...keys.document(documentId), "summaries"] }),
   });
@@ -200,17 +227,23 @@ export const useMessages = (conversationId: string | null) =>
 /** Create the conversation on the first question, so empty ones are never stored. */
 export function useAsk(workspaceId: string) {
   const client = useQueryClient();
+  const generate = useGenerate();
+  // A conversation whose first question failed is used again.
+  const unused = useRef<string | null>(null);
   return useMutation({
     mutationFn: async (input: { conversationId: string | null; text: string }) => {
       const id =
         input.conversationId ??
+        unused.current ??
         (
           await api<Conversation>(`/workspaces/${workspaceId}/conversations`, {
             method: "POST",
             json: {},
           })
         ).id;
-      await api(`/conversations/${id}/messages`, { method: "POST", json: { text: input.text } });
+      if (!input.conversationId) unused.current = id;
+      await generate(`/conversations/${id}/messages`, { text: input.text });
+      if (unused.current === id) unused.current = null;
       return id;
     },
     onSuccess: (id) =>
@@ -251,12 +284,10 @@ export type QuizOptions = {
 export function useCreateQuiz(workspaceId: string) {
   const client = useQueryClient();
   const start = useStart();
+  const generate = useGenerate();
   return useMutation({
     mutationFn: async (options: QuizOptions) => {
-      const quiz = await api<Quiz>(`/workspaces/${workspaceId}/quizzes`, {
-        method: "POST",
-        json: options,
-      });
+      const quiz = await generate<Quiz>(`/workspaces/${workspaceId}/quizzes`, options);
       // Show the quiz in the list even when starting it fails.
       void client.invalidateQueries({ queryKey: keys.quizzes(workspaceId) });
       return start(quiz.id);

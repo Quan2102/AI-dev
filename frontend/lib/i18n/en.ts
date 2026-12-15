@@ -334,4 +334,15 @@ export const en: Record<MessageKey, string> = {
     "Deleting the account removes all your files, conversations, quiz attempts and scores. This cannot be undone.",
   "settings.deleteConfirm": "Type {email} to confirm",
   "settings.deleteForever": "Delete permanently",
+
+  "error.quota_exceeded": "You have used all AI calls for today.",
+  "error.service_quota_exceeded": "The pilot has used all shared AI calls for today.",
+  "error.request_in_progress":
+    "The previous request is still running. Wait a few seconds, then try again.",
+  "error.request_expired": "The request took too long. Try again.",
+  "settings.quota": "AI usage",
+  "settings.quotaLeft": "{remaining} of {limit} calls left today.",
+  "settings.quotaReset": "Resets at {time}.",
+  "settings.quotaCost":
+    "A question, quiz or new document usually uses one call. Summaries of long documents and retries use more.",
 };

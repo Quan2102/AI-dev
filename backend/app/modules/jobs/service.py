@@ -82,7 +82,8 @@ def claim(database: Database) -> ClaimedJob | None:
             job.attempts += 1
             job.lease_until = now + LEASE
             if job.kind == "ingest":
-                session.get_one(Document, job.document_id).status = "processing"
+                document = session.get_one(Document, job.document_id)
+                document.status, document.error_code = "processing", None
             return ClaimedJob(job.id, job.document_id, job.kind, job.attempts)
 
 
@@ -131,7 +132,11 @@ def fail(
         job.error_code = code
         job.lease_until = datetime.now(UTC) + timedelta(seconds=max(delay, retry_after or 0))
         if claimed.kind == "ingest":
-            session.get_one(Document, claimed.document_id).status = "queued"
+            document = session.get_one(Document, claimed.document_id)
+            document.status = "queued"
+            # Explain a long wait, such as an exhausted daily quota. Short ones pass unnoticed.
+            long_wait = retry_after is not None and retry_after > MAX_BACKOFF_SECONDS
+            document.error_code = code if long_wait else None
 
 
 def _fail(session: Session, job: Job, code: str) -> None:

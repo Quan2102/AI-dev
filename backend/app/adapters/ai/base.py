@@ -9,10 +9,17 @@ from typing import Protocol
 from app.core.errors import AppError
 
 
-def provider_unavailable(retry_after: int = 15) -> AppError:
-    return AppError(
-        503, "ai_unavailable", "The AI service is unavailable. Try again.", retry_after=retry_after
-    )
+class ProviderUnavailable(AppError):
+    """`transient` means that the same call may work within seconds."""
+
+    def __init__(self, retry_after: int, transient: bool) -> None:
+        message = "The AI service is unavailable. Try again."
+        super().__init__(503, "ai_unavailable", message, retry_after=retry_after)
+        self.transient = transient
+
+
+def provider_unavailable(retry_after: int = 15, *, transient: bool = False) -> ProviderUnavailable:
+    return ProviderUnavailable(retry_after, transient)
 
 
 class InvalidAIOutput(Exception):
@@ -83,6 +90,8 @@ class Turn:
 
 
 class AIProvider(Protocol):
+    """Each method makes at most one request. Quotas and retries belong to `modules/usage`."""
+
     embedding_model: str
     # Cosine similarity below which a passage is treated as unrelated.
     min_similarity: float

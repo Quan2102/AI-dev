@@ -11,13 +11,14 @@ from sqlalchemy.orm import Session
 
 from app.adapters.ai.base import InvalidAIOutput, Passage, SectionDraft
 from app.core.container import Services
-from app.core.errors import AppError
+from app.core.errors import AppError, not_found
 from app.models import Chunk, Document, Summary, SummarySource
 from app.modules.auth.service import require_consent
 from app.modules.chat.grounding import clean_statement
 from app.modules.documents.service import owned_document
 from app.modules.generation import generate
 from app.modules.retrieval.sources import lock_sources
+from app.modules.usage.service import Replay, begin_or_replay
 
 Mode = Literal["quick", "detailed", "key_concepts", "exam_review"]
 
@@ -80,7 +81,9 @@ def summarize(services: Services, notes: list[Note], mode: Mode, locale: str) ->
     return notes
 
 
-def create_summary(services: Services, user_id: UUID, document_id: UUID, mode: Mode) -> Summary:
+def create_summary(
+    services: Services, user_id: UUID, document_id: UUID, mode: Mode, key: str | None = None
+) -> Summary:
     with services.database.session() as session:
         document = owned_document(session, user_id, document_id)
         locale = require_consent(session, user_id).locale
@@ -91,23 +94,42 @@ def create_summary(services: Services, user_id: UUID, document_id: UUID, mode: M
         ).all()
         passages = [Note(chunk.section, chunk.text, (chunk.id,)) for chunk in chunks]
 
-    points = summarize(services, passages, mode, locale)
+    groups = len(list(batches(passages)))
+    run = begin_or_replay(
+        services,
+        user_id,
+        "summary",
+        # Several batches need at least one more call to combine them.
+        units=groups if groups == 1 else groups + 1,
+        key=key,
+        target=document_id,
+    )
+    if isinstance(run, Replay):
+        with services.database.session() as session:
+            stored = session.get(Summary, run.resource_id)
+        if stored is None:
+            raise not_found()
+        return stored
 
-    with services.database.session() as session:
-        owned_document(session, user_id, document_id)
-        chunk_ids = {chunk_id for point in points for chunk_id in point.chunk_ids}
-        lock_sources(session, chunk_ids)
-        # One saved summary per mode: a new one replaces the last.
-        session.execute(
-            delete(Summary).where(Summary.document_id == document_id, Summary.mode == mode)
-        )
-        summary = Summary(document_id=document_id, mode=mode, content=to_content(points))
-        session.add(summary)
-        session.flush()
-        session.refresh(summary)
-        session.add_all(
-            SummarySource(summary_id=summary.id, chunk_id=chunk_id) for chunk_id in chunk_ids
-        )
+    with run:
+        points = summarize(run.services, passages, mode, locale)
+
+        with services.database.session() as session:
+            owned_document(session, user_id, document_id)
+            chunk_ids = {chunk_id for point in points for chunk_id in point.chunk_ids}
+            lock_sources(session, chunk_ids)
+            # One saved summary per mode: a new one replaces the last.
+            session.execute(
+                delete(Summary).where(Summary.document_id == document_id, Summary.mode == mode)
+            )
+            summary = Summary(document_id=document_id, mode=mode, content=to_content(points))
+            session.add(summary)
+            session.flush()
+            session.refresh(summary)
+            session.add_all(
+                SummarySource(summary_id=summary.id, chunk_id=chunk_id) for chunk_id in chunk_ids
+            )
+            run.complete(session, summary.id)
     return summary
 
 

@@ -52,7 +52,7 @@ function DocumentHeader({ document }: { document: StudyDocument }) {
         <DocumentStatus status={document.status} />
         <span className="text-[13px] leading-5 text-muted">{facts(document)}</span>
       </div>
-      {document.status === "failed" && <FailureReason code={document.error_code} />}
+      {document.error_code && <FailureReason code={document.error_code} />}
       <div className="mt-4 flex flex-wrap gap-2">
         {canRetry(document) && (
           <Button pending={retry.isPending} onClick={() => retry.mutate(document.id)}>

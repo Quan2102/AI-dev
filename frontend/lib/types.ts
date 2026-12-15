@@ -7,6 +7,7 @@ export type Profile = {
   theme: "system" | "light" | "dark";
   consent_at: string | null;
   demo: boolean;
+  quota: { limit: number; used: number; remaining: number; resets_at: string };
 };
 
 export type Workspace = { id: string; title: string; created_at: string };

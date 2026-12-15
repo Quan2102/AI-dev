@@ -9,7 +9,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.deps import ServicesDep, SessionDep, UserDep
+from app.core.deps import IdempotencyKey, ServicesDep, SessionDep, UserDep
 from app.core.pagination import Cursor, Limit, Page, paginate
 from app.core.schemas import StrictModel
 from app.models import Attempt, Chunk, Document, Question, QuestionSource, Quiz, Topic
@@ -196,10 +196,14 @@ def list_quizzes(
 
 @router.post("/workspaces/{workspace_id}/quizzes", status_code=201)
 def generate_quiz(
-    workspace_id: UUID, body: QuizBody, user: UserDep, services: ServicesDep
+    workspace_id: UUID,
+    body: QuizBody,
+    user: UserDep,
+    services: ServicesDep,
+    idempotency_key: IdempotencyKey = None,
 ) -> QuizOut:
     options = QuizOptions(body.topic_id, body.difficulty, body.count, tuple(body.types))
-    quiz = create_quiz(services, user.id, workspace_id, options)
+    quiz = create_quiz(services, user.id, workspace_id, options, idempotency_key)
     with services.database.session() as session:
         return quizzes_out(session, [quiz])[0]
 

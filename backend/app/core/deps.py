@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import Depends, Request
+from fastapi import Depends, Header, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
@@ -36,6 +36,8 @@ def get_session(services: ServicesDep) -> Iterator[Session]:
 
 # Function scope commits before the response is sent, so a client can read its own write.
 SessionDep = Annotated[Session, Depends(get_session, scope="function")]
+
+IdempotencyKey = Annotated[str | None, Header(min_length=1, max_length=100)]
 
 bearer = HTTPBearer(auto_error=False)
 

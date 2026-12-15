@@ -3,8 +3,6 @@
 import json
 import logging
 import math
-import time
-from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -26,7 +24,7 @@ from app.core.config import SCHEMA_EMBEDDING_DIMENSION
 
 logger = logging.getLogger("studyflow.gemini")
 
-RETRYABLE = {429, 500, 502, 503, 504}
+TRANSIENT = {500, 502, 503, 504}
 LANGUAGES = {"vi": "Vietnamese", "en": "English"}
 
 # The learner's documents arrive as JSON data in the user turn, never in this instruction.
@@ -132,7 +130,6 @@ class GeminiProvider:
     # A starting point. Tune it against the labeled corpus (PRD section 10).
     min_similarity = 0.5
     BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
-    MAX_TRIES = 3
 
     def __init__(
         self,
@@ -141,11 +138,9 @@ class GeminiProvider:
         embedding_model: str,
         timeout: float,
         transport: httpx.BaseTransport | None = None,
-        sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self.embedding_model = embedding_model
         self._generation_model = generation_model
-        self._sleep = sleep
         self._http = httpx.Client(
             base_url=self.BASE_URL,
             headers={"x-goog-api-key": api_key},
@@ -154,27 +149,24 @@ class GeminiProvider:
         )
 
     def _post(self, model: str, method: str, body: dict[str, Any]) -> dict[str, Any]:
-        """Call the API with bounded retries. Response bodies are never logged."""
-        status: int | str = "no response"
-        for attempt in range(self.MAX_TRIES):
-            if attempt:
-                self._sleep(2.0**attempt)
-            try:
-                response = self._http.post(f"/models/{model}:{method}", json=body)
-            except httpx.HTTPError as exc:
-                status = type(exc).__name__
-                continue
-            if response.status_code == 200:
-                try:
-                    return response.json()
-                except ValueError:
-                    status = "invalid JSON"
-                    break
-            status = response.status_code
-            if status not in RETRYABLE:
-                break
-        logger.warning("%s failed: %s", method, status)
-        raise provider_unavailable(60 if status == 429 else 15)
+        """Make one request, so that the caller can count each. Response bodies are never logged."""
+        try:
+            response = self._http.post(f"/models/{model}:{method}", json=body)
+        except httpx.HTTPError as exc:
+            logger.warning("%s failed: %s", method, type(exc).__name__)
+            raise provider_unavailable(transient=True) from None
+        if response.status_code != 200:
+            logger.warning("%s failed: %d", method, response.status_code)
+            # Repeating a rate-limited call at once would only use up more quota.
+            raise provider_unavailable(
+                60 if response.status_code == 429 else 15,
+                transient=response.status_code in TRANSIENT,
+            )
+        try:
+            return response.json()
+        except ValueError:
+            logger.warning("%s failed: invalid JSON", method)
+            raise provider_unavailable() from None
 
     def embed(self, texts: list[str], *, query: bool = False) -> list[list[float]]:
         task = "RETRIEVAL_QUERY" if query else "RETRIEVAL_DOCUMENT"

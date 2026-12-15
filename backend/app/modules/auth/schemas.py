@@ -2,9 +2,20 @@ from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.core.schemas import StrictModel
+
+
+class QuotaOut(BaseModel):
+    """AI generation calls of one learner today. A day starts at 00:00 UTC."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    limit: int
+    used: int
+    remaining: int
+    resets_at: datetime
 
 
 class ProfileOut(BaseModel):
@@ -14,6 +25,7 @@ class ProfileOut(BaseModel):
     theme: Literal["system", "light", "dark"]
     consent_at: datetime | None
     demo: bool
+    quota: QuotaOut
 
 
 class ProfilePatch(StrictModel):

@@ -325,6 +325,16 @@ export const vi = {
     "Xóa tài khoản sẽ xóa mọi tệp, hội thoại, bài làm và điểm của bạn. Không thể hoàn tác.",
   "settings.deleteConfirm": "Nhập {email} để xác nhận",
   "settings.deleteForever": "Xóa vĩnh viễn",
+
+  "error.quota_exceeded": "Bạn đã dùng hết lượt AI hôm nay.",
+  "error.service_quota_exceeded": "Bản thử nghiệm đã hết lượt AI hôm nay cho mọi người dùng.",
+  "error.request_in_progress": "Yêu cầu trước vẫn đang chạy. Hãy chờ vài giây rồi thử lại.",
+  "error.request_expired": "Yêu cầu mất quá nhiều thời gian. Hãy thử lại.",
+  "settings.quota": "Lượt dùng AI",
+  "settings.quotaLeft": "Còn {remaining} trên {limit} lượt hôm nay.",
+  "settings.quotaReset": "Làm mới lúc {time}.",
+  "settings.quotaCost":
+    "Một câu hỏi, bài kiểm tra hoặc tài liệu mới thường dùng một lượt. Tóm tắt tài liệu dài và các lần thử lại dùng thêm lượt.",
 } as const;
 
 export type MessageKey = keyof typeof vi;

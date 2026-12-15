@@ -38,7 +38,7 @@ export function DocumentsTab({ workspaceId }: { workspaceId: string }) {
                     >
                       {document.filename}
                     </Link>
-                    {document.status === "failed" ? (
+                    {document.error_code ? (
                       <FailureReason code={document.error_code} />
                     ) : (
                       <p className="text-[13px] leading-5 text-muted">{facts(document)}</p>

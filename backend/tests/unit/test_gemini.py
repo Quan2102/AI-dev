@@ -8,6 +8,7 @@ from app.adapters.ai.base import (
     AnswerDraft,
     InvalidAIOutput,
     Passage,
+    ProviderUnavailable,
     QuestionDraft,
     QuizRequest,
     SectionDraft,
@@ -19,14 +20,13 @@ from app.adapters.ai.gemini import GeminiProvider
 from app.core.errors import AppError
 
 
-def provider(handle, sleeps: list[float] | None = None) -> GeminiProvider:
+def provider(handle) -> GeminiProvider:
     return GeminiProvider(
         api_key="secret-key",
         generation_model="gen-model",
         embedding_model="embed-model",
         timeout=5,
         transport=httpx.MockTransport(handle),
-        sleep=(sleeps if sleeps is not None else []).append,
     )
 
 
@@ -59,16 +59,20 @@ def test_questions_use_the_query_task_type():
     provider(handle).embed(["câu hỏi"], query=True)
 
 
-def test_temporary_errors_are_retried_with_backoff():
-    answers = [
-        httpx.Response(503),
-        httpx.Response(429),
-        httpx.Response(200, json={"embeddings": [{"values": [1.0] * 768}]}),
-    ]
-    sleeps: list[float] = []
-    provider(lambda request: answers.pop(0), sleeps).embed(["x"])
-    assert len(sleeps) == 2
-    assert sleeps[1] > sleeps[0]
+@pytest.mark.parametrize(
+    ("status", "transient"), [(500, True), (503, True), (429, False), (400, False)]
+)
+def test_one_call_sends_one_request_and_says_whether_to_repeat_it(status: int, transient: bool):
+    requests = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(status)
+
+    with pytest.raises(ProviderUnavailable) as caught:
+        provider(handle).embed(["x"])
+    assert len(requests) == 1
+    assert caught.value.transient is transient
 
 
 @pytest.mark.parametrize("status", [400, 403, 429, 500])

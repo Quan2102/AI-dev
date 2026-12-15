@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from app.core.container import Services
 from app.core.db import Base
 from app.core.errors import AppError
-from app.models import DailyUsage, Profile
+from app.models import DailyUsage
 from tests import files
 from tests.conftest import User
 from tests.integration.test_attempts import key, start
@@ -84,8 +84,9 @@ def test_deletion_removes_every_row_file_and_the_account(
             table.name: session.scalar(select(func.count()).select_from(table))
             for table in Base.metadata.sorted_tables
         }
-        assert session.scalars(select(Profile.user_id)).all() != []
-    assert {name: count for name, count in left.items() if count} == {
+        # Only the anonymous shared counters stay.
+        assert set(session.scalars(select(DailyUsage.scope))) == {"global"}
+    assert {name: n for name, n in left.items() if n and name != "daily_usage"} == {
         "profiles": 1,
         "workspaces": 1,
     }

@@ -20,6 +20,7 @@ export const PROFILE = {
   theme: "system",
   consent_at: "2026-12-15T00:00:00Z",
   demo: true,
+  quota: { limit: 20, used: 1, remaining: 19, resets_at: "2026-12-16T00:00:00Z" },
 };
 
 /** Signs in and answers API calls from a table such as {"GET /workspaces": () => ...}. */

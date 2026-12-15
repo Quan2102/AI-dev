@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.deps import ServicesDep, SessionDep, UserDep
+from app.core.deps import IdempotencyKey, ServicesDep, SessionDep, UserDep
 from app.core.pagination import Cursor, Limit, Page, paginate
 from app.core.schemas import StrictModel
 from app.models import Chunk, Conversation, Document, Message, MessageSource
@@ -117,9 +117,13 @@ def list_messages(
 
 @router.post("/conversations/{conversation_id}/messages", status_code=201)
 def ask(
-    conversation_id: UUID, body: QuestionBody, user: UserDep, services: ServicesDep
+    conversation_id: UUID,
+    body: QuestionBody,
+    user: UserDep,
+    services: ServicesDep,
+    idempotency_key: IdempotencyKey = None,
 ) -> ExchangeOut:
-    exchange = service.ask(services, user.id, conversation_id, body.text)
+    exchange = service.ask(services, user.id, conversation_id, body.text, idempotency_key)
     with services.database.session() as session:
         question, answer = messages_out(session, exchange)
     return ExchangeOut(question=question, answer=answer)

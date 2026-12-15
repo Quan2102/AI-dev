@@ -11,6 +11,7 @@ from app.modules.ingestion.chunking import ChunkDraft, chunk
 from app.modules.ingestion.parsing import parse
 from app.modules.ingestion.topics import save_topics, validate_topics
 from app.modules.jobs.service import ClaimedJob, complete, heartbeat
+from app.modules.usage.service import begin
 
 EMBEDDING_BATCH = 50
 
@@ -30,19 +31,21 @@ def ingest(services: Services, claimed: ClaimedJob) -> None:
     parsed = parse(data, document.mime)
     drafts = chunk(parsed.segments)
 
-    vectors: list[list[float]] = []
-    for first in range(0, len(drafts), EMBEDDING_BATCH):
-        # Renewing the lease also stops early when the document has been deleted.
-        heartbeat(services.database, claimed)
-        batch = drafts[first : first + EMBEDDING_BATCH]
-        vectors += services.ai.embed([embedding_text(draft) for draft in batch])
+    # Reserving first means that no embedding is paid for when the daily quota is used up.
+    with begin(services, owner_id, "ingestion") as run:
+        vectors: list[list[float]] = []
+        for first in range(0, len(drafts), EMBEDDING_BATCH):
+            # Renewing the lease also stops early when the document has been deleted.
+            heartbeat(services.database, claimed)
+            batch = drafts[first : first + EMBEDDING_BATCH]
+            vectors += run.services.ai.embed([embedding_text(draft) for draft in batch])
 
-    heartbeat(services.database, claimed)
-    passages = [Passage(draft.text, draft.section) for draft in drafts]
-    topics = generate(
-        lambda: services.ai.topics(passages, locale=locale),
-        lambda found: validate_topics(found, len(passages)),
-    )
+        heartbeat(services.database, claimed)
+        passages = [Passage(draft.text, draft.section) for draft in drafts]
+        topics = generate(
+            lambda: run.services.ai.topics(passages, locale=locale),
+            lambda found: validate_topics(found, len(passages)),
+        )
 
     with services.database.session() as session:
         # Fencing first: a worker that lost its lease must not replace newer chunks.

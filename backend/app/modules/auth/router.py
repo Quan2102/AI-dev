@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Request
+from sqlalchemy.orm import Session
 
 from app.adapters.auth import DemoIdentityService
 from app.core.config import Settings
@@ -10,17 +11,21 @@ from app.modules.auth.schemas import (
     EmailBody,
     ProfileOut,
     ProfilePatch,
+    QuotaOut,
     ResetBody,
     ResetOut,
     SessionOut,
     SignInBody,
     SignUpBody,
 )
+from app.modules.usage.service import read_quota
 
 router = APIRouter(tags=["account"])
 
 
-def profile_out(profile: Profile, user: CurrentUser, settings: Settings) -> ProfileOut:
+def profile_out(
+    session: Session, profile: Profile, user: CurrentUser, settings: Settings
+) -> ProfileOut:
     return ProfileOut(
         user_id=user.id,
         email=user.email,
@@ -28,12 +33,13 @@ def profile_out(profile: Profile, user: CurrentUser, settings: Settings) -> Prof
         theme=profile.theme,
         consent_at=profile.consent_at,
         demo=settings.is_demo,
+        quota=QuotaOut.model_validate(read_quota(session, settings, user.id)),
     )
 
 
 @router.get("/me")
 def read_me(user: UserDep, session: SessionDep, services: ServicesDep) -> ProfileOut:
-    return profile_out(session.get_one(Profile, user.id), user, services.settings)
+    return profile_out(session, session.get_one(Profile, user.id), user, services.settings)
 
 
 @router.patch("/me")
@@ -43,7 +49,7 @@ def update_me(
     profile = service.update_profile(
         session, user.id, locale=body.locale, theme=body.theme, consent=body.consent
     )
-    return profile_out(profile, user, services.settings)
+    return profile_out(session, profile, user, services.settings)
 
 
 def build_demo_auth_router(identity: DemoIdentityService) -> APIRouter:

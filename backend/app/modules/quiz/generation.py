@@ -18,6 +18,7 @@ from app.modules.generation import generate
 from app.modules.quiz.validation import QuizRules, validate_quiz
 from app.modules.retrieval.service import require_ready_documents
 from app.modules.retrieval.sources import lock_sources
+from app.modules.usage.service import Replay, begin_or_replay
 from app.modules.workspaces.service import owned_workspace
 
 Difficulty = Literal["easy", "medium", "hard"]
@@ -71,7 +72,11 @@ def _select_passages(
 
 
 def create_quiz(
-    services: Services, user_id: UUID, workspace_id: UUID, options: QuizOptions
+    services: Services,
+    user_id: UUID,
+    workspace_id: UUID,
+    options: QuizOptions,
+    key: str | None = None,
 ) -> Quiz:
     with services.database.session() as session:
         owned_workspace(session, user_id, workspace_id)
@@ -104,38 +109,48 @@ def create_quiz(
     )
     rules = QuizRules(options.count, options.types, passage_topics, locale)
     passages = [Passage(chunk.text, chunk.section) for chunk in chunks]
-    questions = generate(
-        lambda: services.ai.quiz(passages, request, locale=locale),
-        lambda drafts: validate_quiz(drafts, rules),
-    )
+    run = begin_or_replay(services, user_id, "quiz", key=key, target=workspace_id)
+    if isinstance(run, Replay):
+        with services.database.session() as session:
+            stored = session.get(Quiz, run.resource_id)
+        if stored is None:
+            raise not_found()
+        return stored
 
-    with services.database.session() as session:
-        owned_workspace(session, user_id, workspace_id)
-        lock_sources(session, {chunks[n - 1].id for item in questions for n in item.sources})
-        quiz = Quiz(
-            workspace_id=workspace_id,
-            title=topics[0].label if options.topic_id else "",
-            difficulty=options.difficulty,
+    with run:
+        questions = generate(
+            lambda: run.services.ai.quiz(passages, request, locale=locale),
+            lambda drafts: validate_quiz(drafts, rules),
         )
-        session.add(quiz)
-        session.flush()
-        session.refresh(quiz)
-        for ordinal, item in enumerate(questions, start=1):
-            question = Question(
-                quiz_id=quiz.id,
-                topic_id=topics[item.topic - 1].id,
-                ordinal=ordinal,
-                type=item.type,
-                prompt=item.prompt,
-                options_json=item.options,
-                correct_answer=item.correct_answer,
-                explanation=item.explanation,
-                fingerprint=item.fingerprint,
+
+        with services.database.session() as session:
+            owned_workspace(session, user_id, workspace_id)
+            lock_sources(session, {chunks[n - 1].id for item in questions for n in item.sources})
+            quiz = Quiz(
+                workspace_id=workspace_id,
+                title=topics[0].label if options.topic_id else "",
+                difficulty=options.difficulty,
             )
-            session.add(question)
+            session.add(quiz)
             session.flush()
-            session.add_all(
-                QuestionSource(question_id=question.id, chunk_id=chunks[n - 1].id)
-                for n in item.sources
-            )
+            session.refresh(quiz)
+            for ordinal, item in enumerate(questions, start=1):
+                question = Question(
+                    quiz_id=quiz.id,
+                    topic_id=topics[item.topic - 1].id,
+                    ordinal=ordinal,
+                    type=item.type,
+                    prompt=item.prompt,
+                    options_json=item.options,
+                    correct_answer=item.correct_answer,
+                    explanation=item.explanation,
+                    fingerprint=item.fingerprint,
+                )
+                session.add(question)
+                session.flush()
+                session.add_all(
+                    QuestionSource(question_id=question.id, chunk_id=chunks[n - 1].id)
+                    for n in item.sources
+                )
+            run.complete(session, quiz.id)
     return quiz
