@@ -16,8 +16,8 @@ One row per PRD §13 step. `scripts/traceability.py` reads SHAs, dates and CI re
 |---|---|---|---|---|---|---|---|
 | 01 | 12/11/2026 | `docs(F01-F13): establish PRD and acceptance baseline` | `2e97881` 15/12/2026 | `PRD.md`, `docs/TASKS.md` | Documentation only | – | Done |
 | 02 | 12/11/2026 | `docs(F01-F13): define agent workflow and traceability` | `9d17597` 15/12/2026 | `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `docs/TRACEABILITY.md`, `scripts/traceability.py` | Documentation; `traceability.py sync` run against real history | – | Done. Added project skills and the sync script at owner request |
-| 03 | 13/11/2026 | `docs(F11): approve UI prototype and design tokens` | pending | `docs/DESIGN_SYSTEM.md`, `docs/design/`, `.gitattributes` | Prototype rendered in Chromium at 360, 768 and 1440 px with no horizontal overflow; token contrast computed | – | Done. Explicit owner sign-off on the prototype is still pending |
-| 04 | 14/11/2026 | `docs(F01-F13): specify modular architecture and threat model` | pending | – | – | – | Not started |
+| 03 | 13/11/2026 | `docs(F11): approve UI prototype and design tokens` | `b4135f8` 15/12/2026 | `docs/DESIGN_SYSTEM.md`, `docs/design/`, `.gitattributes` | Prototype rendered in Chromium at 360, 768 and 1440 px with no horizontal overflow; token contrast computed | – | Done. Explicit owner sign-off on the prototype is still pending |
+| 04 | 14/11/2026 | `docs(F01-F13): specify modular architecture and threat model` | pending | `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/adr/` | Documentation, checked against PRD §7, §8, §11 and PKG-01 | – | Done. ADR 0003 awaits owner approval |
 | 05 | 15/11/2026 | `docs(F02-F10): define schema and API contracts` | pending | – | – | – | Not started |
 | 06 | 16/11/2026 | `chore(F01-F13): initialize frontend and backend scaffolds` | pending | – | – | – | Not started |
 | 07 | 17/11/2026 | `chore(F01-F13): configure environment and dependency locks` | pending | – | – | – | Not started |
