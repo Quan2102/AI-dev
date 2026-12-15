@@ -24,6 +24,7 @@ Read from the official pages on **15/12/2026**. Only the Gemini models below wer
 
 | Decision of 15/12/2026 | Consequence |
 |---|---|
+| Accept the project locally with Docker Compose. **No cloud deployment** for this submission | The free tiers above stay a plan for later. Evidence is in [`deployment.md`](evidence/deployment.md). Check the limits again before any deployment |
 | The repository uses the [MIT licence](../LICENSE) | It covers our own code only. PyMuPDF stays under AGPL-3.0 or a commercial licence, so its terms must be met before images are shared or the application is hosted for others |
 
 ## Verified configuration
@@ -33,4 +34,4 @@ Read from the official pages on **15/12/2026**. Only the Gemini models below wer
 | Gemini generation model | `gemini-3.5-flash-lite` works with the adapter (15/12/2026). `gemini-3.8-flash` and `gemini-3.6-flash` were overloaded |
 | Gemini embedding model and dimension | `gemini-embedding-001`, 768: works (15/12/2026) |
 | Daily limits and billing tier of the project | NOT VERIFIED. Visible only in AI Studio |
-| Regions of Supabase and Render | NOT CHOSEN |
+| Regions of Supabase and Render | NOT CHOSEN. Not needed for local acceptance |

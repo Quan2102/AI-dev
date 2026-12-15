@@ -2,13 +2,15 @@
 
 ## Status against PRD §2
 
-The targets need 70 questions, 50 quiz questions and human labels. Only a sample has been run, so **no target is met or missed yet** and the release gate stays closed.
+**Academic sample: 16 of 16 reviewed items passed** (11 answers and 5 quiz questions), and 4 of 4 outside questions were declined.
+
+**Scope of this result.** The reviewer was the AI assistant that built the project, delegated by the owner on 15/12/2026. No person labeled the items. The documents are synthetic and the sample is small. It supports an academic demonstration and says nothing certain about quality in real use. The PRD targets need 70 questions, 50 quiz questions and human labels, so they remain **INCOMPLETE**.
 
 | Target | Needed | Run | Result |
 |---|---|---|---|
-| ≥ 90% of answerable questions supported by cited passages | 50, labeled by a person | 11 | **INCOMPLETE**, no human labels |
+| ≥ 90% of answerable questions supported by cited passages | 50, labeled by a person | 11 | **INCOMPLETE**, 11 of 11 in the assistant's review |
 | ≥ 90% of outside questions abstained | 20 | 4 | **INCOMPLETE**, 4 of 4 abstained |
-| ≥ 90% of reviewed quiz questions correct with explanation and source | 50, labeled by a person | 5 | **INCOMPLETE**, no human labels |
+| ≥ 90% of reviewed quiz questions correct with explanation and source | 50, labeled by a person | 5 | **INCOMPLETE**, 5 of 5 in the assistant's review |
 | Warm answer p95 ≤ 25 s | 70 | 15 | **INCOMPLETE**, slowest of 15 was 15.3 s |
 | Weak topics lead the suggestions | 10 quizzes | 1 | **INCOMPLETE**, correct after one quiz |
 
@@ -30,9 +32,9 @@ The owner asked for 15 to 20 items to save free quota.
 
 ### Questions
 
-"Expected sentence cited" is checked by code. "Preliminary review" is the opinion of the AI assistant that built the project. **It is not a human label** and does not count toward the targets.
+"Expected sentence cited" is checked by code. "Assistant review" is the delegated review described above, **not a human label**. The reviewed sheet, with question, answer and source, is in [`ai-evaluation-labels.csv`](ai-evaluation-labels.csv).
 
-| ID | Question | Answered | Expected sentence cited | Seconds | Preliminary review |
+| ID | Question | Answered | Expected sentence cited | Seconds | Assistant review |
 |---|---|---|---|---|---|
 | q03 | Khóa công khai RSA gồm những gì? | yes | yes | 2.12 | supported |
 | q07 | Lược đồ đệm nào nên dùng khi mã hóa RSA? | yes | yes | 4.28 | supported |
@@ -52,7 +54,7 @@ The owner asked for 15 to 20 items to save free quota.
 
 ### Quiz
 
-Five questions on normal forms, medium difficulty: three multiple choice and two true/false. In the preliminary review all five marked answers agreed with the source and no other option was right. They mostly repeat sentences of the source, although medium difficulty asks for explaining or comparing. After every answer was left blank, the topic scored 0 and became the first suggestion.
+Five questions on normal forms, medium difficulty: three multiple choice and two true/false. In the assistant's review all five marked answers agreed with the source and no other option was right. They mostly repeat sentences of the source, although medium difficulty asks for explaining or comparing. After every answer was left blank, the topic scored 0 and became the first suggestion.
 
 ### Findings
 
@@ -62,8 +64,7 @@ Five questions on normal forms, medium difficulty: three multiple choice and two
 
 ### Still to do
 
-1. A person labels the 16 rows of `tests/evaluation/results/gemini-sample/labels.csv`. The file is kept locally and is not in Git.
-2. Run the complete set when the daily quota allows it, then label it and tune the threshold.
+Before real learners use the product: run the complete set, have a person label it, and tune the threshold.
 
 ## Trial of the tool with the mock provider, 15/12/2026
 

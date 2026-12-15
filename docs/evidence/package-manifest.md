@@ -21,6 +21,17 @@ Without a commit, the script refuses to run while there are local changes. The s
 
 The archive was built twice with identical bytes, extracted into an empty folder and started with `docker compose up --build` on new volumes. The smoke test passed, and so did the learning and isolation tests in the browser (4 of 4).
 
+## Accepted candidate of 15/12/2026
+
+| Item | Value |
+|---|---|
+| Version | `0.1.0-rc.2` |
+| Commit | `9c61695655160ba6a17dc78894abbe52747891ae` |
+| Files | 293 |
+| SHA-256 of the archive | `f9d78f3a3b979d329ba52e90a43f4d46a706e4c8686dc7b6bb3d811397782ec6` |
+
+This archive passed the [local acceptance](deployment.md). Later commits change documentation only.
+
 ## Not a release
 
-No version has been tagged or published. Several gates of the [release checklist](release-checklist.md) are still blocked. The final package must be built from the approved green commit. Its checksum belongs in the GitHub release, because a commit cannot contain its own hash.
+No version has been tagged or published. Several gates of the [release checklist](release-checklist.md) are still open for real learners. The final package must be built from the approved green commit. Its checksum belongs in the GitHub release, because a commit cannot contain its own hash.
