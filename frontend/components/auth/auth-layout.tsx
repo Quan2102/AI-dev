@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LanguageSwitch } from "@/components/language-switch";
+import { PageTitle } from "@/components/shell/page-title";
 import { useT } from "@/lib/i18n";
 
 type Props = { title: string; children: ReactNode; footer?: ReactNode };
@@ -18,7 +19,7 @@ export function AuthLayout({ title, children, footer }: Props) {
         <LanguageSwitch />
       </header>
       <main id="main" className="mx-auto max-w-[400px] pt-10 pb-16 md:pt-16">
-        <h1>{title}</h1>
+        <PageTitle>{title}</PageTitle>
         <div className="mt-6">{children}</div>
         {footer && <div className="mt-6 text-muted">{footer}</div>}
       </main>

@@ -3,6 +3,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
+import { PageTitle } from "@/components/shell/page-title";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { QueryView } from "@/components/ui/states";
@@ -19,7 +20,7 @@ function WorkspaceHeader({ workspace }: { workspace: Workspace }) {
   const remove = useDeleteWorkspace(workspace.id);
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <h1 className="min-w-0 break-words">{workspace.title}</h1>
+      <PageTitle className="min-w-0 break-words">{workspace.title}</PageTitle>
       <div className="flex gap-2">
         <Button variant="outline" onClick={() => setRenaming(true)}>
           <Pencil aria-hidden />

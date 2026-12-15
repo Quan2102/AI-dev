@@ -68,3 +68,10 @@ def test_lists_are_paginated_newest_first(an: User):
 
 def test_workspace_routes_require_sign_in(client: TestClient):
     assert client.get("/api/v1/workspaces").status_code == 401
+
+
+@pytest.mark.parametrize("path", ["/workspaces", "/workspaces/{id}/conversations"])
+def test_a_character_that_the_database_cannot_store_is_rejected(an: User, path: str):
+    workspace_id = an.post("/workspaces", json={"title": "Mật mã"}).json()["id"]
+    response = an.post(path.format(id=workspace_id), json={"title": "a\x00b"})
+    assert response.status_code == 422

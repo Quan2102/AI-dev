@@ -26,6 +26,7 @@ from app.modules.learning.router import workspace_mastery
 from app.modules.quiz.router import attempt_out, quizzes_out
 from app.modules.summaries.schemas import summary_out
 from app.modules.summaries.service import saved_summaries
+from app.modules.workspaces.service import lock_owner
 
 
 def export_data(session: Session, user: CurrentUser) -> dict[str, Any]:
@@ -118,13 +119,17 @@ def _attempts(session: Session, quiz_id: UUID) -> list[dict[str, Any]]:
 
 def delete_account(services: Services, user_id: UUID) -> None:
     """Files first, then rows, then the sign-in account. Each step can be repeated safely."""
-    with services.database.session() as session:
-        workspace_ids = session.scalars(
-            select(Workspace.id).where(Workspace.owner_id == user_id)
-        ).all()
-    for workspace_id in workspace_ids:
-        purge_workspace(services, workspace_id)
-    with services.database.session() as session:
-        session.execute(delete(DailyUsage).where(DailyUsage.scope == f"user:{user_id}"))
-        session.execute(delete(Profile).where(Profile.user_id == user_id))
+    while True:
+        with services.database.session() as session:
+            # The lock makes a new workspace wait, so none can appear after the last check.
+            lock_owner(session, user_id)
+            workspace_ids = session.scalars(
+                select(Workspace.id).where(Workspace.owner_id == user_id)
+            ).all()
+            if not workspace_ids:
+                session.execute(delete(DailyUsage).where(DailyUsage.scope == f"user:{user_id}"))
+                session.execute(delete(Profile).where(Profile.user_id == user_id))
+                break
+        for workspace_id in workspace_ids:
+            purge_workspace(services, workspace_id)
     services.identity.delete_user(user_id)

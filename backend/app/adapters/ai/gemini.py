@@ -219,6 +219,8 @@ class GeminiProvider:
             raise InvalidAIOutput("no complete candidate")
         parts = (candidates[0].get("content") or {}).get("parts") or []
         text = "".join(part.get("text", "") for part in parts if not part.get("thought"))
+        if "\\u0000" in text:
+            raise InvalidAIOutput("text contains NUL")
         try:
             return model.model_validate_json(text)
         except ValidationError:

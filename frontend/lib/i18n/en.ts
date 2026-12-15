@@ -345,4 +345,6 @@ export const en: Record<MessageKey, string> = {
   "settings.quotaReset": "Resets at {time}.",
   "settings.quotaCost":
     "A question, quiz or new document usually uses one call. Summaries of long documents and retries use more.",
+
+  "app.demoLabel": "Demo notice",
 };

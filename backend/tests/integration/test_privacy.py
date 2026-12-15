@@ -143,3 +143,41 @@ def test_the_export_is_valid_json_with_readable_vietnamese(an: User, history: di
     raw = an.get("/me/export").content.decode()
     assert "Mật mã học" in raw
     assert json.loads(raw)["format"] == "studyflow-export-1"
+
+
+@pytest.mark.parametrize("path", ["/workspaces/{id}", "/me"])
+def test_an_upload_during_deletion_leaves_no_file_behind(
+    an: User, services: Services, monkeypatch: pytest.MonkeyPatch, path: str
+):
+    """The second upload lands after deletion has listed the documents to remove."""
+    workspace_id = workspace(an)
+    upload(an, workspace_id)
+    original, late = services.storage.delete, []
+
+    def upload_meanwhile(key: str) -> None:
+        if not late:
+            late.append(upload(an, workspace_id, "muon.txt", b"Tai len trong luc dang xoa."))
+        original(key)
+
+    monkeypatch.setattr(services.storage, "delete", upload_meanwhile)
+    assert an.delete(path.format(id=workspace_id)).status_code == 204
+    assert late[0].status_code == 202
+    assert stored_files(services) == 0
+
+
+def test_a_workspace_created_during_account_deletion_is_removed_too(
+    an: User, services: Services, monkeypatch: pytest.MonkeyPatch
+):
+    workspace_id = workspace(an)
+    upload(an, workspace_id)
+    original, late = services.storage.delete, []
+
+    def create_meanwhile(key: str) -> None:
+        if not late:
+            late.append(workspace(an, "Muộn"))
+            assert upload(an, late[0]).status_code == 202
+        original(key)
+
+    monkeypatch.setattr(services.storage, "delete", create_meanwhile)
+    assert an.delete("/me").status_code == 204
+    assert stored_files(services) == 0

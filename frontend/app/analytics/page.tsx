@@ -6,6 +6,7 @@ import { Suspense, useState } from "react";
 import { MasteryScales } from "@/components/charts/mastery-scales";
 import { ScoreHistory } from "@/components/charts/score-history";
 import { AppShell } from "@/components/shell/app-shell";
+import { PageTitle } from "@/components/shell/page-title";
 import { Button } from "@/components/ui/button";
 import { controlStyles, Field } from "@/components/ui/field";
 import { EmptyState, QueryView } from "@/components/ui/states";
@@ -196,7 +197,7 @@ function AnalyticsScreen() {
   const workspaces = useWorkspaces();
   return (
     <div className="max-w-[1056px]">
-      <h1 className="mb-6">{t("nav.analytics")}</h1>
+      <PageTitle className="mb-6">{t("nav.analytics")}</PageTitle>
       <QueryView query={workspaces}>{(items) => <Analytics workspaces={items} />}</QueryView>
     </div>
   );

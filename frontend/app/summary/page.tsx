@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/shell/app-shell";
+import { PageTitle } from "@/components/shell/page-title";
 import { SummaryView } from "@/components/summaries/summary-view";
 import { EmptyState, QueryView } from "@/components/ui/states";
 import { useT } from "@/lib/i18n";
@@ -20,7 +21,7 @@ function SummaryScreen() {
           <Link href={`/document/?id=${id}`} className="break-words text-muted underline hover:text-ink">
             {filename}
           </Link>
-          <h1 className="mt-2 mb-6">{t("summary.title")}</h1>
+          <PageTitle className="mt-2 mb-6">{t("summary.title")}</PageTitle>
           {status === "ready" ? (
             <SummaryView documentId={id} />
           ) : (

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AppShell } from "@/components/shell/app-shell";
+import { PageTitle } from "@/components/shell/page-title";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { EmptyState, QueryView } from "@/components/ui/states";
@@ -34,7 +35,7 @@ function Workspaces() {
   return (
     <div className="max-w-[720px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1>{t("nav.workspaces")}</h1>
+        <PageTitle>{t("nav.workspaces")}</PageTitle>
         {count > 0 && count < MAX_WORKSPACES && create}
       </div>
       {count >= MAX_WORKSPACES && (

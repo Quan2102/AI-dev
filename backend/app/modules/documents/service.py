@@ -207,13 +207,17 @@ def purge_document(services: Services, document_id: UUID) -> None:
 
 def purge_workspace(services: Services, workspace_id: UUID) -> None:
     """Delete every file before the workspace row, so no file is left without an owner."""
-    with services.database.session() as session:
-        document_ids = session.scalars(
-            select(Document.id).where(Document.workspace_id == workspace_id)
-        ).all()
-    for document_id in document_ids:
-        purge_document(services, document_id)
-    with services.database.session() as session:
-        workspace = session.get(Workspace, workspace_id)
-        if workspace is not None:
-            session.delete(workspace)
+    while True:
+        with services.database.session() as session:
+            # The lock makes new uploads wait. After the deletion they fail and remove their file.
+            workspace = session.get(Workspace, workspace_id, with_for_update=True)
+            if workspace is None:
+                return
+            document_ids = session.scalars(
+                select(Document.id).where(Document.workspace_id == workspace_id)
+            ).all()
+            if not document_ids:
+                session.delete(workspace)
+                return
+        for document_id in document_ids:
+            purge_document(services, document_id)

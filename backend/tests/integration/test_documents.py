@@ -173,3 +173,9 @@ def test_retry_requeues_only_a_failed_document(an: User, services: Services):
     assert response.status_code == 202
     assert response.json()["document"]["status"] == "queued"
     assert response.json()["document"]["error_code"] is None
+
+
+def test_a_file_name_with_unusable_characters_is_cleaned(an: User):
+    response = upload(an, workspace(an), "ba\x00i\x1f.txt")
+    assert response.status_code == 202
+    assert response.json()["document"]["filename"].isprintable()

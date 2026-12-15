@@ -195,3 +195,12 @@ def test_topics_and_quiz_questions_are_read_from_structured_output():
         avoid=["Cũ?"],
     )
     assert gemini.quiz([Passage("…")], request, locale="vi") == [QuestionDraft(**question)]
+
+
+def test_text_that_the_database_cannot_store_is_invalid_output():
+    text = json.dumps({"answerable": True, "statements": [{"text": "a\x00b", "sources": [1]}]})
+    body = {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": text}]}}]}
+    with pytest.raises(InvalidAIOutput):
+        provider(lambda request: httpx.Response(200, json=body)).answer(
+            "?", [Passage("x")], history=[], locale="vi"
+        )

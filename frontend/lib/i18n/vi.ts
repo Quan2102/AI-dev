@@ -335,6 +335,8 @@ export const vi = {
   "settings.quotaReset": "Làm mới lúc {time}.",
   "settings.quotaCost":
     "Một câu hỏi, bài kiểm tra hoặc tài liệu mới thường dùng một lượt. Tóm tắt tài liệu dài và các lần thử lại dùng thêm lượt.",
+
+  "app.demoLabel": "Thông báo bản demo",
 } as const;
 
 export type MessageKey = keyof typeof vi;

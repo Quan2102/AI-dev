@@ -13,6 +13,7 @@ import {
   useFileFacts,
 } from "@/components/documents/document-status";
 import { AppShell } from "@/components/shell/app-shell";
+import { PageTitle } from "@/components/shell/page-title";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/notice";
@@ -47,7 +48,7 @@ function DocumentHeader({ document }: { document: StudyDocument }) {
       <Link href={back} className="text-muted underline hover:text-ink">
         {workspace.data?.title ?? t("tab.documents")}
       </Link>
-      <h1 className="mt-2 break-words">{document.filename}</h1>
+      <PageTitle className="mt-2 break-words">{document.filename}</PageTitle>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1" aria-live="polite">
         <DocumentStatus status={document.status} />
         <span className="text-[13px] leading-5 text-muted">{facts(document)}</span>

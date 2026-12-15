@@ -7,8 +7,10 @@ export function DemoBar() {
   const t = useT();
   if (!IS_DEMO) return null;
   return (
-    <p role="note" className="border-b bg-soft px-4 py-1.5 text-[13px] leading-5">
-      {t("app.demo")}
-    </p>
+    <section aria-label={t("app.demoLabel")} className="border-b bg-soft px-4 py-1.5">
+      <p role="note" className="text-[13px] leading-5">
+        {t("app.demo")}
+      </p>
+    </section>
   );
 }

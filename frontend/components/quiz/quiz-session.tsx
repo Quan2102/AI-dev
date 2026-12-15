@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { PageTitle } from "@/components/shell/page-title";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/notice";
@@ -89,7 +90,7 @@ function Session({ attempt }: { attempt: Attempt }) {
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h1 className="break-words">{title(attempt)}</h1>
+        <PageTitle className="break-words">{title(attempt)}</PageTitle>
         <p className="text-muted">
           {t("quiz.position", { index: index + 1, count: questions.length })}
         </p>

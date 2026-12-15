@@ -7,6 +7,7 @@ import { NextStep } from "@/components/learning/next-step";
 import { pickNext } from "@/components/learning/pick-next";
 import { useQuizTitle } from "@/components/quiz/quiz-list";
 import { AppShell } from "@/components/shell/app-shell";
+import { PageTitle } from "@/components/shell/page-title";
 import { Button } from "@/components/ui/button";
 import { EmptyState, QueryView } from "@/components/ui/states";
 import { useDate, useT } from "@/lib/i18n";
@@ -141,7 +142,7 @@ function Dashboard() {
   const studies = useStudies(workspaces.data ?? []);
   return (
     <div className="max-w-[1056px]">
-      <h1 className="mb-6">{t("dashboard.title")}</h1>
+      <PageTitle className="mb-6">{t("dashboard.title")}</PageTitle>
       <QueryView query={workspaces}>
         {(items) =>
           items.length === 0 ? (

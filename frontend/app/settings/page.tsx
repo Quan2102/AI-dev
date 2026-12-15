@@ -6,6 +6,7 @@ import { useId } from "react";
 import { ConsentGate } from "@/components/consent-gate";
 import { DeleteAccount } from "@/components/settings/delete-account";
 import { AppShell } from "@/components/shell/app-shell";
+import { PageTitle } from "@/components/shell/page-title";
 import { Button } from "@/components/ui/button";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 import { Notice } from "@/components/ui/notice";
@@ -58,7 +59,7 @@ function Settings({ profile }: { profile: Profile }) {
   });
   return (
     <div className="max-w-[720px]">
-      <h1>{t("settings.title")}</h1>
+      <PageTitle>{t("settings.title")}</PageTitle>
       <p className="mt-1 mb-8 break-words text-muted">{profile.email}</p>
       {update.isError && (
         <Notice tone="error" className="mb-6">

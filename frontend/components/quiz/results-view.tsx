@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId } from "react";
 import { NextStep } from "@/components/learning/next-step";
+import { PageTitle } from "@/components/shell/page-title";
 import { CitationNote } from "@/components/sources/citation-notes";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
@@ -41,7 +42,7 @@ export function ResultsView({ attempt }: { attempt: Attempt }) {
       <Link href={list} className="text-muted underline hover:text-ink">
         {t("tab.quizzes")}
       </Link>
-      <h1 className="mt-2 break-words">{t("results.title", { title: title(attempt) })}</h1>
+      <PageTitle className="mt-2 break-words">{t("results.title", { title: title(attempt) })}</PageTitle>
       <p className="mt-2 text-lg leading-7">
         {t("results.score", { score: score ?? 0, right, total: questions.length })}
       </p>

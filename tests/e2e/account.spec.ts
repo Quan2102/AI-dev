@@ -35,7 +35,7 @@ test("deleting the account ends the session and the password stops working", asy
 });
 
 test("an account, a workspace and a theme need only the keyboard", async ({ page }) => {
-  const tabTo = async (name: string | RegExp, role: "link" | "button" | "radio" | "textbox") => {
+  const tabTo = async (name: string, role: "button" | "radio") => {
     const target = page.getByRole(role, { name }).first();
     await target.waitFor();
     for (let step = 0; step < 40; step++) {
@@ -49,7 +49,7 @@ test("an account, a workspace and a theme need only the keyboard", async ({ page
   await tabTo("Tạo không gian học", "button");
   await page.keyboard.press("Enter");
   await page.getByRole("dialog").waitFor();
-  await tabTo("Tên", "textbox");
+  await expect(page.getByLabel("Tên")).toBeFocused();
   await page.keyboard.type("Bàn phím");
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/workspace\/\?id=/);

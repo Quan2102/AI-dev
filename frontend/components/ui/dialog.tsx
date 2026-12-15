@@ -44,6 +44,15 @@ export function Dialog({
         <Primitive.Overlay className={overlay} />
         <Primitive.Content
           className={placements[placement]}
+          onOpenAutoFocus={(event) => {
+            // In a form, start in the first field instead of on the close button.
+            const field = (event.currentTarget as HTMLElement).querySelector<HTMLElement>(
+              "input, select, textarea",
+            );
+            if (!field) return;
+            event.preventDefault();
+            field.focus();
+          }}
           {...(!description && { "aria-describedby": undefined })}
         >
           <div className="flex items-start justify-between gap-4">
