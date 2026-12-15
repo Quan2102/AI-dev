@@ -26,7 +26,7 @@ test-results/
 playwright-report/
 junit*.xml
 /dist/
-/data/
+data/
 
 # Editors and OS
 .DS_Store

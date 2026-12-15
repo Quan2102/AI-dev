@@ -71,3 +71,12 @@ def test_api_responses_have_security_headers():
     assert headers["X-Content-Type-Options"] == "nosniff"
     assert headers["Cache-Control"] == "no-store"
     assert headers["Referrer-Policy"] == "no-referrer"
+
+
+def test_cors_allows_only_the_configured_origin():
+    client = TestClient(create_app())
+    request = {"Access-Control-Request-Method": "GET"}
+    allowed = client.options("/health/live", headers={"Origin": "http://localhost:3000", **request})
+    denied = client.options("/health/live", headers={"Origin": "https://evil.test", **request})
+    assert allowed.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert "access-control-allow-origin" not in denied.headers

@@ -1,21 +1,66 @@
 """Application factory."""
 
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
-from app.core.errors import install_error_handlers
+from app.adapters.storage import LocalStorage
+from app.core.config import Settings, get_settings
+from app.core.container import build_services
+from app.core.errors import AppError, install_error_handlers
 from app.core.middleware import RequestContextMiddleware
+from app.modules.demo import build_demo_file_router
 
 
-def create_app() -> FastAPI:
-    app = FastAPI(title="StudyFlow AI API", version="0.1.0")
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    services = build_services(settings)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        logging.getLogger("studyflow").setLevel(logging.INFO)
+        yield
+        services.database.dispose()
+
+    app = FastAPI(
+        title="StudyFlow AI API",
+        version="0.1.0",
+        lifespan=lifespan,
+        # Interactive documentation loads third-party scripts, so only the schema is served.
+        docs_url=None,
+        redoc_url=None,
+    )
+    app.state.services = services
     install_error_handlers(app)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+        expose_headers=["Retry-After", "X-Request-ID"],
+    )
     app.add_middleware(RequestContextMiddleware)
 
     @app.get("/health/live", tags=["health"])
     def live() -> dict[str, str]:
         return {"status": "ok"}
 
+    @app.get("/health/ready", tags=["health"])
+    def ready() -> dict[str, str]:
+        try:
+            with services.database.session() as session:
+                revision = session.scalar(text("SELECT version_num FROM alembic_version"))
+        except SQLAlchemyError:
+            raise AppError(503, "not_ready", "Database is unavailable", retry_after=5) from None
+        if revision != services.schema_head:
+            raise AppError(503, "not_ready", "Database migrations are pending", retry_after=30)
+        return {"status": "ready"}
+
+    if isinstance(services.storage, LocalStorage):
+        app.include_router(build_demo_file_router(services.storage))
     return app
-
-
-app = create_app()
