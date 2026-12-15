@@ -20,7 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Known limitations
 
-- Not deployed. Gemini and Supabase have been tested only with simulated responses, and AI quality has not been measured.
+- Not deployed. Supabase has been tested only with simulated responses. Gemini has been tried on 20 items, which is too few to state its quality.
 - Scanned PDFs are rejected, because there is no text recognition.
 - Pilot limits per learner: 3 workspaces, 5 documents, 5 MB and 50 pages per file, 20 AI calls a day.
 - A quiz is removed when one of its source documents is deleted.

@@ -1,6 +1,6 @@
 # Free hosting check
 
-Read from the official pages on **15/12/2026**. No account was opened and no limit was tested. Check again on the day of deployment, because providers change these values.
+Read from the official pages on **15/12/2026**. Only the Gemini models below were tried with a real key; no limit was tested. Check again on the day of deployment, because providers change these values.
 
 ## Findings
 
@@ -17,7 +17,7 @@ Read from the official pages on **15/12/2026**. No account was opened and no lim
 1. **Embedding model:** use `gemini-embedding-001`. The adapter sends a task type and normalizes shortened vectors, as that model requires. `gemini-embedding-2` [does not accept a task type](https://ai.google.dev/gemini-api/docs/embeddings) and needs an adapter change first. Both offer 768 dimensions.
 2. **Daily limits:** Gemini resets at midnight Pacific time, StudyFlow at 00:00 UTC. One Gemini day therefore overlaps two of ours. Set `GLOBAL_DAILY_GENERATION_LIMIT` and `GLOBAL_DAILY_EMBEDDING_LIMIT` to **less than half** of the provider's daily limit.
 3. **Data use:** on the free tier, Google may use submitted content to improve products, and human reviewers may read it. The data notice in the app says so. Only public, non-sensitive documents are allowed.
-4. **Learners:** the [terms](https://ai.google.dev/gemini-api/terms) require users to be 18 or older, describe the API as intended for professional or business use, and do not allow the free tier for users in the EEA, Switzerland or the United Kingdom. The owner decides whether the pilot fits these terms.
+4. **Learners:** the [terms](https://ai.google.dev/gemini-api/terms) require users to be 18 or older, describe the API as intended for professional or business use, and do not allow the free tier for users in the EEA, Switzerland or the United Kingdom. On 15/12/2026 the owner accepted these terms for an academic trial. Every learner must still meet the age and region rules.
 5. **Cost:** add no payment method. Without one, the services stop instead of charging.
 
 ## Owner decisions still open
@@ -25,14 +25,12 @@ Read from the official pages on **15/12/2026**. No account was opened and no lim
 | Decision | Reason |
 |---|---|
 | Licence of this repository | PyMuPDF is licensed under AGPL-3.0 or a commercial licence. Publishing or hosting the application under AGPL terms needs a compatible licence and an offer of the source. The repository has no licence file yet |
-| Generation model ID | Must be checked in AI Studio with one small request. Not chosen here |
-| Fit with the Gemini terms | See rule 4 |
 
 ## Verified configuration
 
 | Item | Value |
 |---|---|
-| Gemini generation model | NOT VERIFIED |
-| Gemini embedding model and dimension | NOT VERIFIED |
-| Daily limits of the project | NOT VERIFIED |
+| Gemini generation model | `gemini-3.5-flash-lite` works with the adapter (15/12/2026). `gemini-3.8-flash` and `gemini-3.6-flash` were overloaded |
+| Gemini embedding model and dimension | `gemini-embedding-001`, 768: works (15/12/2026) |
+| Daily limits and billing tier of the project | NOT VERIFIED. Visible only in AI Studio |
 | Regions of Supabase and Render | NOT CHOSEN |

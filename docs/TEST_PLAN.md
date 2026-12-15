@@ -45,7 +45,7 @@ The mock provider proves the plumbing: ownership, citations, quotas and storage.
 
 | Area | Why | Where it is recorded |
 |---|---|---|
-| Quality of real Gemini answers | Needs an API key and human labels | `docs/evidence/ai-evaluation.md` |
+| Quality of real Gemini answers | 20 items tried; the complete set and human labels are missing | `docs/evidence/ai-evaluation.md` |
 | Supabase Auth and Storage against a real project | Needs owner credentials; adapters are tested with a fake transport | `docs/evidence/deployment.md` |
 | Screen reader use by a person | Needs a person | Release checklist |
 | Firefox and Safari | Only Chromium runs in CI | Release checklist |

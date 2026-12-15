@@ -8,7 +8,7 @@ The interface is in Vietnamese, with English available.
 
 ## Status
 
-Version 0.1.0, an academic pilot that has **not been deployed**. All P0 features (F01–F13) work in the local demo. Real Gemini answers, Supabase and cloud hosting have **not** been tested; the [release checklist](docs/evidence/release-checklist.md) lists what is missing.
+Version 0.1.0, an academic pilot that has **not been deployed**. All P0 features (F01–F13) work in the local demo. Gemini has been tried on a [small sample](docs/evidence/ai-evaluation.md). Supabase and cloud hosting have **not** been tested; the [release checklist](docs/evidence/release-checklist.md) lists what is missing.
 
 ## Run the demo
 

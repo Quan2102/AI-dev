@@ -1,6 +1,6 @@
 # ADR 0003: Additive columns beyond PRD §8
 
-Status: proposed, awaiting owner approval
+Status: accepted by the owner on 15/12/2026
 
 **Context.** PRD §8 names tables and key columns. Some acceptance criteria cannot be met with those columns alone, for example showing a document by name or enforcing an idempotency key.
 

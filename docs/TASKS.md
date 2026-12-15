@@ -36,5 +36,5 @@ Cross-cutting: PKG-01 (steps 08, 09, 20, 36) and CI-01 (steps 11, 12, 20, 34).
 
 | Needed for | Input |
 |---|---|
-| Step 32, real-provider evaluation | Gemini API key in an eligible free project, and a human reviewer for labels |
+| Step 32, real-provider evaluation | A human reviewer for labels, and enough daily quota for the complete set. The key was provided on 15/12/2026 |
 | Step 34, cloud deployment | Supabase, Render and Vercel projects, GitHub environment secrets, explicit approval |

@@ -27,7 +27,7 @@ Invalid output is requested once more. A short outage is retried twice with a de
 | Parameter | Value | Basis |
 |---|---|---|
 | Passages per question | 6 | PRD starting point |
-| Similarity threshold, Gemini | 0.5 | **Untuned.** Set it from an evaluation run |
+| Similarity threshold, Gemini | 0.5 | **Untuned.** In the first sample it filtered out no outside question |
 | Chunk size and overlap | ~500 and ~80 tokens | PRD starting point |
 | Temperature | 0.2 | Assumption |
 | Mastery update | 70% old score, 30% new result | PRD |
@@ -47,6 +47,8 @@ python ../tests/evaluation/evaluate.py run ../tests/evaluation/results/first --d
 ```
 
 One complete run needs at least 84 generation calls (4 documents, 70 questions, 10 quizzes) and 74 embedding calls. Global limits still apply. If the quota ends, run the same command again later; finished items are kept.
+
+To save quota, add `--questions 15 --quizzes 1`. The sample is always the same and its result stays `INCOMPLETE`.
 
 A person then fills the `label` column of `labels.csv`:
 
