@@ -17,13 +17,14 @@ from app.core.errors import AppError, install_error_handlers
 from app.core.middleware import BodyLimitMiddleware, RequestContextMiddleware
 from app.modules.auth.router import build_demo_auth_router
 from app.modules.auth.router import router as auth_router
+from app.modules.chat.router import router as chat_router
 from app.modules.demo import build_demo_file_router
 from app.modules.documents.router import router as documents_router
 from app.modules.jobs.router import router as jobs_router
 from app.modules.jobs.worker import Worker
 from app.modules.workspaces.router import router as workspaces_router
 
-MODULE_ROUTERS = (auth_router, workspaces_router, documents_router, jobs_router)
+MODULE_ROUTERS = (auth_router, workspaces_router, documents_router, jobs_router, chat_router)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
