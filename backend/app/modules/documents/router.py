@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, File, UploadFile
+from fastapi import APIRouter, File, Query, UploadFile
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 
@@ -13,6 +13,8 @@ from app.modules.documents import service
 from app.modules.workspaces.service import owned_workspace
 
 router = APIRouter(tags=["documents"])
+
+Include = Annotated[str, Query(pattern=r"^(content)?$")]
 
 
 class DocumentOut(BaseModel):
@@ -27,6 +29,17 @@ class DocumentOut(BaseModel):
     error_code: str | None
     page_count: int | None
     created_at: datetime
+
+
+class PassageOut(BaseModel):
+    chunk_id: UUID
+    page: int | None
+    section: str | None
+    text: str
+
+
+class DocumentDetailOut(DocumentOut):
+    content: list[PassageOut] | None = None
 
 
 class QueuedOut(BaseModel):
@@ -70,8 +83,17 @@ def upload_document(
 
 
 @router.get("/documents/{document_id}")
-def read_document(document_id: UUID, user: UserDep, session: SessionDep) -> DocumentOut:
-    return DocumentOut.model_validate(service.owned_document(session, user.id, document_id))
+def read_document(
+    document_id: UUID, user: UserDep, session: SessionDep, include: Include = ""
+) -> DocumentDetailOut:
+    document = service.owned_document(session, user.id, document_id)
+    detail = DocumentDetailOut.model_validate(document)
+    if "content" in include.split(","):
+        detail.content = [
+            PassageOut(chunk_id=chunk.id, page=chunk.page_start, section=chunk.section, text=text)
+            for chunk, text in service.read_content(session, document)
+        ]
+    return detail
 
 
 @router.delete("/documents/{document_id}", status_code=204)

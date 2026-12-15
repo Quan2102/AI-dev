@@ -3,7 +3,6 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from fastapi.testclient import TestClient
 
-from app.adapters.ai.mock import MockAIProvider
 from app.core.config import Settings
 from app.main import create_app
 from tests.conftest import User
@@ -93,9 +92,7 @@ def test_password_guessing_is_limited(client: TestClient):
     assert int(limited.headers["Retry-After"]) >= 1
 
 
-def test_live_configuration_has_no_demo_routes(monkeypatch: pytest.MonkeyPatch):
-    # The Gemini adapter arrives in step 17; which AI is used does not affect the routes.
-    monkeypatch.setattr("app.core.container.build_ai", lambda settings: MockAIProvider())
+def test_live_configuration_has_no_demo_routes():
     paths = create_app(Settings(_env_file=None, **CLOUD)).openapi()["paths"]
     assert "/api/v1/me" in paths
     assert not [path for path in paths if path.startswith("/demo")]

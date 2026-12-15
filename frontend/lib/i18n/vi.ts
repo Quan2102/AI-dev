@@ -150,6 +150,11 @@ export const vi = {
   "error.too_much_text": "Tài liệu có hơn 100.000 ký tự. Hãy tách nhỏ rồi tải lại.",
   "error.not_failed": "Tài liệu này không cần xử lý lại.",
   "error.file_missing": "Tệp gốc không còn trong kho.",
+
+  "reader.title": "Nội dung tài liệu",
+  "reader.hint": "Phần chữ StudyFlow đọc được. Mọi câu trả lời đều dựa vào đây.",
+  "reader.page": "Trang {page}",
+  "error.empty_text": "Tài liệu này không có chữ để đọc.",
 } as const;
 
 export type MessageKey = keyof typeof vi;

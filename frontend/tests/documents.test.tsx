@@ -134,6 +134,43 @@ describe("document page", () => {
   });
 });
 
+describe("document reader", () => {
+  const passages = [
+    { chunk_id: "c1", page: 1, section: null, text: "RSA là hệ mật mã khóa công khai." },
+    { chunk_id: "c2", page: 2, section: null, text: "<b>AES</b> là mã hóa khối." },
+  ];
+
+  it("shows the text by page and marks the cited passage", async () => {
+    query = new URLSearchParams({ id: "d1", chunk: "c2" });
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    mockApi({
+      "GET /documents/d1": (_init, url) => ({
+        ...doc(),
+        content: url.searchParams.get("include") === "content" ? passages : null,
+      }),
+      "GET /workspaces/w1": () => workspace,
+    });
+    renderPage(<DocumentPage />);
+    expect(await screen.findByRole("heading", { name: "Trang 1" })).toBeVisible();
+    const cited = screen.getByText(/là mã hóa khối/).closest("mark");
+    expect(cited).toHaveTextContent("<b>AES</b> là mã hóa khối.");
+    expect(scroll).toHaveBeenCalled();
+    expect(screen.getByText(/RSA là hệ/).closest("mark")).toBeNull();
+  });
+
+  it("has no reader until the document is ready", async () => {
+    query = new URLSearchParams({ id: "d1" });
+    mockApi({
+      "GET /documents/d1": () => doc({ status: "failed", error_code: "no_text_layer" }),
+      "GET /workspaces/w1": () => workspace,
+    });
+    renderPage(<DocumentPage />);
+    expect(await screen.findByText(/bản quét/)).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Nội dung tài liệu" })).toBeNull();
+  });
+});
+
 describe("local file checks", () => {
   it("rejects the wrong type, empty and oversized files", () => {
     const codeOf = (file: File) => {

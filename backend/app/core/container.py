@@ -8,6 +8,7 @@ from alembic.config import Config
 from alembic.script import ScriptDirectory
 
 from app.adapters.ai.base import AIProvider
+from app.adapters.ai.gemini import GeminiProvider
 from app.adapters.ai.mock import MockAIProvider
 from app.adapters.auth import DemoIdentityService, IdentityProvider, SupabaseIdentity
 from app.adapters.storage import LocalStorage, ObjectStorage, SupabaseStorage
@@ -65,4 +66,9 @@ def build_services(settings: Settings) -> Services:
 def build_ai(settings: Settings) -> AIProvider:
     if settings.ai_provider == "mock":
         return MockAIProvider()
-    raise NotImplementedError("The Gemini adapter is added in roadmap step 17")
+    return GeminiProvider(
+        api_key=settings.gemini_api_key.get_secret_value(),
+        generation_model=settings.ai_generation_model,
+        embedding_model=settings.ai_embedding_model,
+        timeout=settings.ai_timeout_seconds,
+    )

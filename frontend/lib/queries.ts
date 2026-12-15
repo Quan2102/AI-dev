@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
-import type { Page, Profile, QueuedDocument, StudyDocument, Workspace } from "./types";
+import type { Page, Passage, Profile, QueuedDocument, StudyDocument, Workspace } from "./types";
 import { uploadDocument } from "./upload";
 
 export const keys = {
@@ -78,6 +78,16 @@ export const useDocument = (id: string) =>
     queryKey: keys.document(id),
     queryFn: () => api<StudyDocument>(`/documents/${encodeURIComponent(id)}`),
     refetchInterval: ({ state }) => (state.data && isPending(state.data) ? POLL_MS : false),
+  });
+
+export const useDocumentContent = (id: string) =>
+  useQuery({
+    queryKey: [...keys.document(id), "content"],
+    queryFn: async () => {
+      const document = await api<{ content: Passage[] }>(`/documents/${id}?include=content`);
+      return document.content;
+    },
+    staleTime: Infinity,
   });
 
 /** Everything under "documents" is refreshed, because a list and a detail view share rows. */

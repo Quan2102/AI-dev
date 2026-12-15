@@ -28,6 +28,7 @@ export function DocumentStatus({ status }: Pick<StudyDocument, "status">) {
 /** Failures that the same file will hit again. Only a different file helps. */
 const PERMANENT = new Set([
   "no_text_layer",
+  "empty_text",
   "encrypted_file",
   "malformed_file",
   "too_many_pages",

@@ -154,4 +154,9 @@ export const en: Record<MessageKey, string> = {
     "The document has more than 100,000 characters. Split it and upload again.",
   "error.not_failed": "This document does not need to be processed again.",
   "error.file_missing": "The original file is no longer stored.",
+
+  "reader.title": "Document text",
+  "reader.hint": "The text StudyFlow could read. Every answer is based on it.",
+  "reader.page": "Page {page}",
+  "error.empty_text": "This document contains no text.",
 };

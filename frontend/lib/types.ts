@@ -23,4 +23,11 @@ export type StudyDocument = {
   created_at: string;
 };
 
+export type Passage = {
+  chunk_id: string;
+  page: number | null;
+  section: string | null;
+  text: string;
+};
+
 export type QueuedDocument = { document: StudyDocument; job_id: string };

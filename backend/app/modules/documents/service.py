@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.container import Services
 from app.core.errors import AppError, not_found
-from app.models import Document, Job, Workspace
+from app.models import Chunk, Document, Job, Workspace
 from app.modules.auth.service import require_consent
 from app.modules.documents.validation import clean_filename, detect_type
 from app.modules.workspaces.service import lock_owner, owned_workspace
@@ -33,6 +33,18 @@ def owned_document(session: Session, user_id: UUID, document_id: UUID) -> Docume
     if document is None:
         raise not_found()
     return document
+
+
+def read_content(session: Session, document: Document) -> list[tuple[Chunk, str]]:
+    """Passages in reading order, without the text that each one repeats from the previous."""
+    passages = []
+    position = 0
+    for chunk in session.scalars(
+        select(Chunk).where(Chunk.document_id == document.id).order_by(Chunk.ordinal)
+    ):
+        passages.append((chunk, chunk.text[max(0, position - chunk.char_start) :]))
+        position = chunk.char_end
+    return passages
 
 
 def _check_capacity(session: Session, user_id: UUID, workspace_id: UUID, checksum: str) -> None:

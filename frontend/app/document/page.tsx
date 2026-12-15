@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { DocumentReader } from "@/components/documents/document-reader";
 import {
   canRetry,
   DocumentStatus,
@@ -89,11 +90,21 @@ function DocumentHeader({ document }: { document: StudyDocument }) {
 }
 
 function DocumentView() {
-  const id = useSearchParams().get("id") ?? "";
+  const params = useSearchParams();
+  const id = params.get("id") ?? "";
   const document = useDocument(id);
   return (
     <div className="max-w-[720px]">
-      <QueryView query={document}>{(data) => <DocumentHeader document={data} />}</QueryView>
+      <QueryView query={document}>
+        {(data) => (
+          <>
+            <DocumentHeader document={data} />
+            {data.status === "ready" && (
+              <DocumentReader id={id} citedChunk={params.get("chunk")} />
+            )}
+          </>
+        )}
+      </QueryView>
     </div>
   );
 }
