@@ -54,6 +54,7 @@ const quiz = (changes: Partial<Quiz> = {}): Quiz => ({
 });
 const workspaceRoutes: Record<string, Handler> = {
   "GET /workspaces/w1": () => ({ id: "w1", title: "Mật mã học", created_at: "" }),
+  "GET /workspaces/w1/mastery": () => ({ items: [] }),
   "GET /workspaces/w1/documents": () => page([{ id: "d1", status: "ready", filename: "a.pdf" }]),
 };
 
@@ -214,6 +215,7 @@ describe("results", () => {
     };
     const reviewed = { correct_answer: "a", explanation: "Vì tài liệu nói vậy.", citations: [citation] };
     mockApi({
+      "GET /workspaces/w1/recommendations": () => ({ items: [] }),
       "GET /attempts/a1": () =>
         attempt({
           state: "submitted",

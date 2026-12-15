@@ -6,24 +6,36 @@ import { ChoiceGroup } from "@/components/ui/choice-group";
 import { controlStyles, Field } from "@/components/ui/field";
 import { ErrorState } from "@/components/ui/states";
 import { useT } from "@/lib/i18n";
-import { useCreateQuiz } from "@/lib/queries";
+import { useCreateQuiz, useMastery } from "@/lib/queries";
 import { DIFFICULTIES, type Difficulty, QUESTION_TYPES, type QuestionType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const COUNTS = [5, 6, 7, 8, 9, 10];
 
-type Props = { workspaceId: string; onReady: (attemptId: string) => void };
+type Props = {
+  workspaceId: string;
+  /** Preselected by a recommendation. */
+  suggestion: { topic: string | null; difficulty: string | null };
+  onReady: (attemptId: string) => void;
+};
 
-export function QuizForm({ workspaceId, onReady }: Props) {
+export function QuizForm({ workspaceId, suggestion, onReady }: Props) {
   const t = useT();
   const create = useCreateQuiz(workspaceId);
-  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
+  const [difficulty, setDifficulty] = useState<Difficulty>(
+    DIFFICULTIES.find((value) => value === suggestion.difficulty) ?? "medium",
+  );
+  const mastery = useMastery(workspaceId);
+  const topics = mastery.data ?? [];
+  const [chosenTopic, setTopic] = useState(suggestion.topic ?? "");
+  // A suggested topic may have been deleted since the link was made.
+  const topic = topics.some((item) => item.topic.id === chosenTopic) ? chosenTopic : "";
   const [count, setCount] = useState(5);
   const [types, setTypes] = useState<QuestionType[]>([...QUESTION_TYPES]);
 
   const submit = () =>
     create.mutate(
-      { difficulty, count, types },
+      { ...(topic && { topic_id: topic }), difficulty, count, types },
       { onSuccess: ({ id }) => onReady(id) },
     );
 
@@ -36,6 +48,26 @@ export function QuizForm({ workspaceId, onReady }: Props) {
       }}
     >
       <h2>{t("quiz.new")}</h2>
+      <div className="max-w-[480px]">
+        <Field label={t("results.topic")}>
+          {(control) => (
+            <select
+              {...control}
+              value={topic}
+              disabled={create.isPending || mastery.isPending}
+              onChange={(event) => setTopic(event.target.value)}
+              className={cn(controlStyles, "h-11 md:h-10")}
+            >
+              <option value="">{t("quiz.everyTopic")}</option>
+              {topics.map((item) => (
+                <option key={item.topic.id} value={item.topic.id}>
+                  {item.topic.label}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+      </div>
       <ChoiceGroup
         legend={t("quiz.difficulty")}
         value={difficulty}
@@ -93,7 +125,7 @@ export function QuizForm({ workspaceId, onReady }: Props) {
       </fieldset>
       {create.isError && <ErrorState error={create.error} onRetry={submit} />}
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" pending={create.isPending} disabled={types.length === 0}>
+        <Button type="submit" pending={create.isPending} disabled={types.length === 0 || mastery.isPending}>
           {t("quiz.create")}
         </Button>
         {create.isPending && (

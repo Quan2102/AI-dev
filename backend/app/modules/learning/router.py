@@ -1,5 +1,6 @@
 from collections import defaultdict
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter
@@ -10,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.deps import SessionDep, UserDep
 from app.models import Attempt, Chunk, Document, Mastery, MasteryEvent, Topic, TopicSource
 from app.modules.learning.mastery import Band, band, is_low_confidence, shown
+from app.modules.learning.recommendations import Kind, TopicState, rank
 from app.modules.workspaces.service import owned_workspace
 
 router = APIRouter(tags=["learning"])
@@ -114,3 +116,59 @@ def workspace_mastery(session: Session, user_id: UUID, workspace_id: UUID) -> li
 def read_mastery(workspace_id: UUID, user: UserDep, session: SessionDep) -> MasteryListOut:
     owned_workspace(session, user.id, workspace_id)
     return MasteryListOut(items=workspace_mastery(session, user.id, workspace_id))
+
+
+class QuizSuggestionOut(BaseModel):
+    """Ready to send to `POST /workspaces/{id}/quizzes` with the question types."""
+
+    topic_id: UUID
+    difficulty: Literal["easy", "medium", "hard"]
+    count: int
+
+
+class RecommendationOut(BaseModel):
+    topic: TopicOut
+    kind: Kind
+    # The evidence behind the recommendation.
+    score: float | None
+    evidence_count: int
+    low_confidence: bool
+    assessed_at: datetime | None
+    reading: ReadingOut
+    quiz: QuizSuggestionOut
+
+
+class RecommendationListOut(BaseModel):
+    items: list[RecommendationOut]
+
+
+@router.get("/workspaces/{workspace_id}/recommendations")
+def read_recommendations(
+    workspace_id: UUID, user: UserDep, session: SessionDep
+) -> RecommendationListOut:
+    owned_workspace(session, user.id, workspace_id)
+    # Without a readable source there is nothing to study or to test.
+    topics = {
+        item.topic.id: item
+        for item in workspace_mastery(session, user.id, workspace_id)
+        if item.sources
+    }
+    ranked = rank([TopicState(key, item.score, item.assessed_at) for key, item in topics.items()])
+    items = []
+    for recommendation in ranked:
+        item = topics[recommendation.topic.id]
+        items.append(
+            RecommendationOut(
+                topic=item.topic,
+                kind=recommendation.kind,
+                score=item.score,
+                evidence_count=item.evidence_count,
+                low_confidence=item.low_confidence,
+                assessed_at=item.assessed_at,
+                reading=item.sources[0],
+                quiz=QuizSuggestionOut(
+                    topic_id=item.topic.id, difficulty=recommendation.difficulty, count=5
+                ),
+            )
+        )
+    return RecommendationListOut(items=items)

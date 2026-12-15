@@ -249,6 +249,19 @@ export const vi = {
   "error.not_enough_content":
     "Tài liệu quá ngắn cho số câu này. Hãy chọn ít câu hơn hoặc thêm tài liệu.",
   "error.already_submitted": "Bài này đã được nộp.",
+
+  "quiz.everyTopic": "Tất cả chủ đề",
+  "next.review": "Ôn lại {topic}",
+  "next.review.reason": "Bạn đạt {score} điểm sau {count} câu hỏi khác nhau, dưới mốc 50.",
+  "next.diagnose": "Kiểm tra thử {topic}",
+  "next.diagnose.reason": "Chủ đề này chưa được kiểm tra, nên chưa biết bạn nắm đến đâu.",
+  "next.develop": "Củng cố {topic}",
+  "next.develop.reason": "Bạn đạt {score} điểm sau {count} câu hỏi khác nhau. Mốc vững là 80.",
+  "next.refresh": "Ôn nhanh {topic}",
+  "next.refresh.reason": "Bạn đạt {score} điểm, lần kiểm tra gần nhất là {date}.",
+  "next.read": "Đọc nguồn",
+  "next.quiz": "Làm {count} câu",
+  "mastery.lowConfidence": "Mới có dưới 5 câu hỏi khác nhau nên điểm này chưa chắc chắn.",
 } as const;
 
 export type MessageKey = keyof typeof vi;

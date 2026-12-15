@@ -118,3 +118,37 @@ export type Attempt = AttemptSummary & {
   difficulty: Difficulty;
   questions: Question[];
 };
+
+export type Band = "needs_review" | "developing" | "strong";
+
+export type Reading = {
+  chunk_id: string;
+  document_id: string;
+  filename: string;
+  page_start: number | null;
+  page_end: number | null;
+  section: string | null;
+};
+
+/** `score` and `band` are null when the topic was never assessed. */
+export type TopicMastery = {
+  topic: Topic;
+  score: number | null;
+  band: Band | null;
+  evidence_count: number;
+  low_confidence: boolean;
+  assessed_at: string | null;
+  sources: Reading[];
+  history: { attempt_id: string; assessed_at: string; score: number }[];
+};
+
+export type Recommendation = {
+  topic: Topic;
+  kind: "review" | "diagnose" | "develop" | "refresh";
+  score: number | null;
+  evidence_count: number;
+  low_confidence: boolean;
+  assessed_at: string | null;
+  reading: Reading;
+  quiz: { topic_id: string; difficulty: Difficulty; count: number };
+};

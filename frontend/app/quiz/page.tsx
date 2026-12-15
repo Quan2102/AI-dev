@@ -17,6 +17,7 @@ import { useDocuments, useQuizzes } from "@/lib/queries";
 function Quizzes({ workspaceId }: { workspaceId: string }) {
   const t = useT();
   const router = useRouter();
+  const params = useSearchParams();
   const documents = useDocuments(workspaceId);
   const quizzes = useQuizzes(workspaceId);
   const open = (id: string) => router.push(`/quiz/?workspace=${workspaceId}&attempt=${id}`);
@@ -26,7 +27,12 @@ function Quizzes({ workspaceId }: { workspaceId: string }) {
         {(items) =>
           items.some(({ status }) => status === "ready") ? (
             <ConsentGate>
-              <QuizForm workspaceId={workspaceId} onReady={open} />
+              <QuizForm
+                key={params.toString()}
+                workspaceId={workspaceId}
+                suggestion={{ topic: params.get("topic"), difficulty: params.get("difficulty") }}
+                onReady={open}
+              />
             </ConsentGate>
           ) : (
             <EmptyState

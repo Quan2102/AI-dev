@@ -4,12 +4,13 @@ import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId } from "react";
+import { NextStep } from "@/components/learning/next-step";
 import { CitationNote } from "@/components/sources/citation-notes";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { errorText } from "@/lib/errors";
 import { useT } from "@/lib/i18n";
-import { useStartAttempt } from "@/lib/queries";
+import { useRecommendations, useStartAttempt } from "@/lib/queries";
 import type { Attempt, Question } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useQuizTitle } from "./quiz-list";
@@ -30,6 +31,7 @@ export function ResultsView({ attempt }: { attempt: Attempt }) {
   const router = useRouter();
   const title = useQuizTitle();
   const start = useStartAttempt();
+  const next = useRecommendations(attempt.workspace_id).data?.[0];
   const { questions, score } = attempt;
   const right = questions.filter(({ correct }) => correct).length;
   const list = `/quiz/?workspace=${attempt.workspace_id}`;
@@ -60,6 +62,12 @@ export function ResultsView({ attempt }: { attempt: Attempt }) {
         <Notice tone="error" className="mt-4">
           {errorText(t, start.error)}
         </Notice>
+      )}
+
+      {next && (
+        <div className="mt-8">
+          <NextStep workspaceId={attempt.workspace_id} recommendation={next} />
+        </div>
       )}
 
       <section className="mt-10">

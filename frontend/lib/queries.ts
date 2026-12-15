@@ -15,6 +15,8 @@ import type {
   Quiz,
   Difficulty,
   QuestionType,
+  Recommendation,
+  TopicMastery,
   QueuedDocument,
   StudyDocument,
   Summary,
@@ -31,6 +33,8 @@ export const keys = {
   document: (id: string) => ["documents", id] as const,
   conversations: (workspaceId: string) => ["conversations", workspaceId] as const,
   quizzes: (workspaceId: string) => ["quizzes", workspaceId] as const,
+  mastery: (workspaceId: string) => ["learning", workspaceId, "mastery"] as const,
+  recommendations: (workspaceId: string) => ["learning", workspaceId, "next"] as const,
   attempt: (id: string) => ["attempts", id] as const,
   messages: (conversationId: string) => ["messages", conversationId] as const,
 };
@@ -235,7 +239,9 @@ function useStart() {
 
 export const useStartAttempt = () => useMutation({ mutationFn: useStart() });
 
-export type QuizOptions = { difficulty: Difficulty; count: number; types: QuestionType[] };
+export type QuizOptions = {
+  topic_id?: string;
+  difficulty: Difficulty; count: number; types: QuestionType[] };
 
 export function useCreateQuiz(workspaceId: string) {
   const client = useQueryClient();
@@ -271,6 +277,21 @@ export function useSubmitAttempt(attemptId: string) {
     onSuccess: (attempt) => {
       client.setQueryData(keys.attempt(attemptId), attempt);
       void client.invalidateQueries({ queryKey: ["quizzes"] });
+      void client.invalidateQueries({ queryKey: ["learning"] });
     },
   });
 }
+
+export const useMastery = (workspaceId: string) =>
+  useQuery({
+    queryKey: keys.mastery(workspaceId),
+    queryFn: async () =>
+      (await api<{ items: TopicMastery[] }>(`/workspaces/${workspaceId}/mastery`)).items,
+  });
+
+export const useRecommendations = (workspaceId: string) =>
+  useQuery({
+    queryKey: keys.recommendations(workspaceId),
+    queryFn: async () =>
+      (await api<{ items: Recommendation[] }>(`/workspaces/${workspaceId}/recommendations`)).items,
+  });

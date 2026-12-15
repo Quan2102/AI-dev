@@ -255,4 +255,19 @@ export const en: Record<MessageKey, string> = {
   "error.not_enough_content":
     "The documents are too short for this many questions. Choose fewer, or add a document.",
   "error.already_submitted": "This attempt was already submitted.",
+
+  "quiz.everyTopic": "All topics",
+  "next.review": "Review {topic}",
+  "next.review.reason": "You scored {score} after {count} different questions, below the 50 mark.",
+  "next.diagnose": "Try a quiz on {topic}",
+  "next.diagnose.reason": "This topic was never tested, so your level is unknown.",
+  "next.develop": "Strengthen {topic}",
+  "next.develop.reason":
+    "You scored {score} after {count} different questions. The strong mark is 80.",
+  "next.refresh": "Refresh {topic}",
+  "next.refresh.reason": "You scored {score}. The last quiz was on {date}.",
+  "next.read": "Read the source",
+  "next.quiz": "Take {count} questions",
+  "mastery.lowConfidence":
+    "Fewer than 5 different questions support this score, so it is uncertain.",
 };
