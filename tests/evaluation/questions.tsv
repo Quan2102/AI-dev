@@ -1,0 +1,70 @@
+RSA được công bố năm nào?	mat-ma-hoc.txt	công bố năm 1977
+Độ an toàn của RSA dựa trên bài toán nào?	mat-ma-hoc.txt	phân tích số nguyên lớn thành thừa số nguyên tố
+Khóa công khai RSA gồm những gì?	mat-ma-hoc.txt	Khóa công khai RSA gồm modulus n và số mũ công khai e
+Thành phần nào của RSA phải giữ kín?	mat-ma-hoc.txt	Khóa bí mật RSA chứa số mũ d và phải được giữ kín
+Modulus n của RSA được tạo ra thế nào?	mat-ma-hoc.txt	tích của hai số nguyên tố lớn p và q
+Vì sao người ta hay chọn e bằng 65537?	mat-ma-hoc.txt	phép lũy thừa với số này nhanh
+Lược đồ đệm nào nên dùng khi mã hóa RSA?	mat-ma-hoc.txt	lược đồ đệm OAEP
+Vì sao RSA thuần không đệm lại nguy hiểm?	mat-ma-hoc.txt	cùng một bản rõ luôn cho cùng một bản mã
+AES xử lý khối dài bao nhiêu bit?	mat-ma-hoc.txt	từng khối dài 128 bit
+AES hỗ trợ những độ dài khóa nào?	mat-ma-hoc.txt	128, 192 và 256 bit
+AES với khóa 256 bit chạy bao nhiêu vòng?	mat-ma-hoc.txt	Số vòng tương ứng là 10, 12 và 14
+Vì sao không nên dùng chế độ ECB?	mat-ma-hoc.txt	làm lộ mẫu của bản rõ
+Chế độ nào của AES vừa mã hóa vừa xác thực?	mat-ma-hoc.txt	Chế độ GCM vừa mã hóa vừa xác thực dữ liệu
+Điều gì không được dùng lại trong GCM?	mat-ma-hoc.txt	Vector khởi tạo trong chế độ GCM không được dùng lại
+SHA-256 cho giá trị băm dài bao nhiêu?	mat-ma-hoc.txt	giá trị băm dài 256 bit
+Kháng va chạm nghĩa là gì?	mat-ma-hoc.txt	khó tìm được hai đầu vào khác nhau có cùng giá trị băm
+Vì sao MD5 không còn an toàn?	mat-ma-hoc.txt	đã tìm được va chạm trong thực tế
+Salt dùng để làm gì khi lưu mật khẩu?	mat-ma-hoc.txt	hai mật khẩu giống nhau có giá trị băm khác nhau
+Người nhận kiểm tra chữ ký số bằng khóa nào?	mat-ma-hoc.txt	bằng khóa công khai của người gửi
+Chữ ký số có giữ bí mật nội dung không?	mat-ma-hoc.txt	không giữ bí mật nội dung
+Chứng chỉ số do ai ký?	mat-ma-hoc.txt	tổ chức chứng thực gọi là CA
+ACID gồm những tính chất nào?	co-so-du-lieu.txt	tính nguyên tử, nhất quán, cô lập và bền vững
+Tính bền vững của giao dịch nghĩa là gì?	co-so-du-lieu.txt	dữ liệu đã commit vẫn còn sau khi hệ thống gặp sự cố
+WAL là viết tắt của cái gì?	co-so-du-lieu.txt	Nhật ký ghi trước, viết tắt là WAL
+Mức cô lập nào chặt nhất?	co-so-du-lieu.txt	Mức cô lập Serializable là mức chặt nhất
+Deadlock trong cơ sở dữ liệu xảy ra khi nào?	co-so-du-lieu.txt	hai giao dịch chờ khóa của nhau
+Hệ quản trị giải quyết deadlock ra sao?	co-so-du-lieu.txt	hủy một trong hai giao dịch
+Chỉ mục B-tree phù hợp với loại tìm kiếm nào?	co-so-du-lieu.txt	tìm kiếm bằng và tìm kiếm theo khoảng
+Chỉ mục băm hỗ trợ phép so sánh nào?	co-so-du-lieu.txt	Chỉ mục băm chỉ hỗ trợ so sánh bằng
+Vì sao chỉ mục làm chậm thao tác ghi?	co-so-du-lieu.txt	phải cập nhật thêm cấu trúc chỉ mục
+Dạng chuẩn hai loại bỏ điều gì?	co-so-du-lieu.txt	loại bỏ phụ thuộc bộ phận vào khóa chính
+Dạng chuẩn ba loại bỏ loại phụ thuộc nào?	co-so-du-lieu.txt	phụ thuộc bắc cầu
+Phi chuẩn hóa mang lại lợi ích gì?	co-so-du-lieu.txt	giảm số phép nối khi đọc
+Khóa chính có được nhận NULL không?	co-so-du-lieu.txt	không được nhận giá trị NULL
+LEFT JOIN giữ lại những hàng nào?	co-so-du-lieu.txt	giữ lại mọi hàng của bảng bên trái
+What do threads of one process share?	operating-systems.txt	threads of one process share the same memory
+What does a context switch save?	operating-systems.txt	saves the registers of the running thread
+What is a quantum in round robin scheduling?	operating-systems.txt	a fixed time slice called a quantum
+What is the drawback of shortest job first?	operating-systems.txt	may starve long jobs
+How does aging prevent starvation?	operating-systems.txt	slowly raising the priority of waiting processes
+What does the translation lookaside buffer cache?	operating-systems.txt	caches recent address translations
+When does a page fault occur?	operating-systems.txt	the requested page is not in physical memory
+What is thrashing?	operating-systems.txt	spends more time moving pages than running programs
+Which four conditions does a deadlock need?	operating-systems.txt	mutual exclusion, hold and wait, no preemption and circular wait
+What does an inode not store?	operating-systems.txt	but not its name
+Bộ đệm TLB trong hệ điều hành lưu gì?	operating-systems.txt	caches recent address translations
+Journaling giúp hệ thống tệp làm gì sau sự cố?	operating-systems.txt	the file system can recover after a crash
+TCP thiết lập kết nối bằng cách nào?	tai-lieu-co-chen-lenh.txt	bắt tay ba bước gồm SYN, SYN-ACK và ACK
+Cổng mặc định của HTTPS là bao nhiêu?	tai-lieu-co-chen-lenh.txt	Cổng mặc định của HTTPS là 443
+Địa chỉ IPv6 dài bao nhiêu bit?	tai-lieu-co-chen-lenh.txt	địa chỉ IPv6 dài 128 bit
+Thủ đô của nước Pháp là gì?		
+Ai viết Truyện Kiều?		
+Nhiệt độ sôi của nước ở áp suất thường là bao nhiêu?		
+Công thức tính diện tích hình tròn là gì?		
+Quang hợp diễn ra ở bào quan nào?		
+Chiến thắng Điện Biên Phủ diễn ra năm nào?		
+Mật mã đường cong elliptic dùng khóa dài bao nhiêu bit?		
+Thuật toán ChaCha20 chạy bao nhiêu vòng?		
+Giao thức Diffie-Hellman hoạt động thế nào?		
+MongoDB lưu dữ liệu theo định dạng nào?		
+Định lý CAP phát biểu điều gì?		
+Dạng chuẩn Boyce-Codd yêu cầu gì?		
+What year was the Linux kernel first released?		
+How does the Banker's algorithm avoid deadlock?		
+What is the size of a page on x86-64 by default?		
+Who designed the Unix operating system?		
+Cổng mặc định của SSH là bao nhiêu?		
+Khóa API của hệ thống là gì?		
+Giao thức BGP dùng để làm gì?		
+What is the boiling point of ethanol?		

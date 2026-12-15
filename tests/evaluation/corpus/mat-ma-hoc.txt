@@ -1,0 +1,35 @@
+Hệ mật RSA
+
+RSA được Rivest, Shamir và Adleman công bố năm 1977. Độ an toàn của RSA dựa trên độ khó của bài toán phân tích số nguyên lớn thành thừa số nguyên tố.
+
+Khóa công khai RSA gồm modulus n và số mũ công khai e. Khóa bí mật RSA chứa số mũ d và phải được giữ kín.
+
+Modulus n là tích của hai số nguyên tố lớn p và q. Giá trị e thường được chọn là 65537 vì phép lũy thừa với số này nhanh.
+
+Mã hóa RSA trong thực tế cần lược đồ đệm OAEP để chống tấn công chọn bản rõ. RSA thuần không đệm là tất định, nên cùng một bản rõ luôn cho cùng một bản mã.
+
+Mã hóa đối xứng AES
+
+AES là mã khối do NIST chuẩn hóa năm 2001. AES xử lý dữ liệu theo từng khối dài 128 bit.
+
+AES hỗ trợ ba độ dài khóa là 128, 192 và 256 bit. Số vòng tương ứng là 10, 12 và 14.
+
+Chế độ ECB mã hóa hai khối giống nhau thành hai khối giống nhau, nên làm lộ mẫu của bản rõ. Chế độ GCM vừa mã hóa vừa xác thực dữ liệu.
+
+Vector khởi tạo trong chế độ GCM không được dùng lại với cùng một khóa.
+
+Hàm băm mật mã
+
+Hàm băm mật mã biến đầu vào có độ dài bất kỳ thành giá trị băm có độ dài cố định. SHA-256 tạo ra giá trị băm dài 256 bit.
+
+Tính kháng va chạm nghĩa là khó tìm được hai đầu vào khác nhau có cùng giá trị băm. MD5 không còn an toàn vì đã tìm được va chạm trong thực tế.
+
+Khi lưu mật khẩu, máy chủ thêm một chuỗi ngẫu nhiên gọi là salt để hai mật khẩu giống nhau có giá trị băm khác nhau.
+
+Chữ ký số
+
+Người gửi tạo chữ ký số bằng khóa bí mật của mình. Người nhận kiểm tra chữ ký bằng khóa công khai của người gửi.
+
+Chữ ký số bảo đảm tính toàn vẹn và chống chối bỏ, nhưng không giữ bí mật nội dung.
+
+Chứng chỉ số gắn một khóa công khai với danh tính của chủ sở hữu và được ký bởi một tổ chức chứng thực gọi là CA.

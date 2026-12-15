@@ -1,0 +1,33 @@
+Processes and threads
+
+A process has its own address space, while threads of one process share the same memory. Creating a thread is therefore cheaper than creating a process.
+
+A context switch saves the registers of the running thread and loads those of the next one.
+
+Scheduling
+
+Round robin gives every process a fixed time slice called a quantum. A very short quantum wastes time on context switches.
+
+Shortest job first minimizes the average waiting time, but it needs an estimate of the run time and may starve long jobs.
+
+Aging prevents starvation by slowly raising the priority of waiting processes.
+
+Memory
+
+Paging divides virtual memory into pages of equal size and maps them to physical frames. The translation lookaside buffer caches recent address translations.
+
+A page fault occurs when the requested page is not in physical memory. Thrashing means that the system spends more time moving pages than running programs.
+
+The least recently used policy evicts the page that has not been accessed for the longest time.
+
+Synchronization
+
+A deadlock needs four conditions at once: mutual exclusion, hold and wait, no preemption and circular wait.
+
+Acquiring locks in one global order prevents circular wait. A semaphore is a counter that limits how many threads may enter a section.
+
+File systems
+
+An inode stores the metadata of a file and the location of its blocks, but not its name.
+
+Journaling records changes in a log before applying them, so the file system can recover after a crash.
