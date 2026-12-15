@@ -1,8 +1,18 @@
 # Deployment
 
-Deployment has not been performed. This runbook describes the approved path; results go to `docs/evidence/deployment.md`.
+**Status on 16/12/2026: deployed to the cloud. Public smoke test passed; use after sign-in does not work yet.** Results and open problems are in [`evidence/deployment.md`](evidence/deployment.md).
+
+| Part | Address |
+|---|---|
+| App (Vercel) | <https://ai-dev-frontend-psi.vercel.app> |
+| API (Render) | <https://ai-dev-2euy.onrender.com> |
+| Database, accounts, files | Supabase, `eu-west-1` |
+
+The owner deployed from the dashboards, and Vercel now publishes every push to `main` **without waiting for CI**. To restore the gate described below, switch off automatic deployment in Vercel and Render and use the Deploy workflow.
 
 ## Local demo
+
+If the root `.env` holds cloud values, add `--env-file .env.example` after `docker compose` in every command, so that the demo stays simulated.
 
 ```bash
 docker compose up --build        # start; the app is at http://localhost:3000
@@ -39,9 +49,12 @@ docker compose start backend
 
 Target: Supabase (database, auth, files), Render (API), Vercel (frontend). Check current limits and terms in [`HOSTING_CHECK.md`](HOSTING_CHECK.md) first, and enable no paid plan without owner approval.
 
-1. **Supabase.** Create the project. Enable the `vector` extension. Create a *private* bucket named `documents`. Under Auth, keep email confirmation on, set the site URL to the Vercel address and allow only `<app>/reset/` as a redirect. Use asymmetric JWT signing keys; the API rejects the legacy shared secret.
+1. **Supabase.** Create the project. Enable the `vector` extension. Create a *private* bucket with the name in `STORAGE_BUCKET`. Under Auth, keep email confirmation on, set the site URL to the Vercel address and allow only `<app>/reset/` as a redirect. Use asymmetric JWT signing keys; the API rejects the legacy shared secret.
 2. **Gemini.** Create a key in an eligible project. Verify model IDs and the 768-dimension output with one small request, then set the global limits below **half** of the daily limits shown in AI Studio. Use `gemini-embedding-001`. [`HOSTING_CHECK.md`](HOSTING_CHECK.md) explains both rules.
-3. **Render.** Create a Docker web service from `backend/`, with one instance, health path `/health/live` and auto-deploy **off**. Enter the backend variables from `.env.example` with `APP_ENV=production`, `AUTH_ADAPTER=supabase`, `STORAGE_ADAPTER=supabase`, `AI_PROVIDER=gemini` and `CORS_ORIGINS=<app origin>`.
+3. **Render.** Create a Docker web service from `backend/`, with one instance, health path `/health/live` and auto-deploy **off**. Enter the backend variables from `.env.example` with `APP_ENV=production`, `AUTH_ADAPTER=supabase`, `STORAGE_ADAPTER=supabase`, `AI_PROVIDER=gemini` and `CORS_ORIGINS=<app origin>`. Three values are easy to get wrong:
+   - `DATABASE_URL`: use the **session pooler** address from Supabase (port 5432, user `postgres.<project>`). The direct address `db.<project>.supabase.co` has only IPv6, which Render cannot reach; `/health/ready` then answers 503. The same applies to `MIGRATION_DATABASE_URL` in GitHub Actions and on networks without IPv6.
+   - `SUPABASE_JWT_ISSUER`: exactly `https://<project>.supabase.co/auth/v1`, without a slash at the end. Otherwise every signed-in request answers 401.
+   - `AI_GENERATION_MODEL=gemini-3.5-flash-lite` and `AI_EMBEDDING_MODEL=gemini-embedding-001`.
 4. **Vercel.** Create an empty project and leave Git auto-deploy disconnected.
 5. **GitHub.** Create the `production` environment, add a required reviewer, and set:
 

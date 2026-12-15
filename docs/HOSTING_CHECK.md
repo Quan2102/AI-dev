@@ -24,14 +24,14 @@ Read from the official pages on **15/12/2026**. Only the Gemini models below wer
 
 | Decision of 15/12/2026 | Consequence |
 |---|---|
-| Accept the project locally with Docker Compose. **No cloud deployment** for this submission | The free tiers above stay a plan for later. Evidence is in [`deployment.md`](evidence/deployment.md). Check the limits again before any deployment |
+| Accept the project locally with Docker Compose; on 16/12/2026 the owner also deployed it to the free tiers | Evidence and open problems are in [`deployment.md`](evidence/deployment.md). The limits above were not checked again |
 | The repository uses the [MIT licence](../LICENSE) | It covers our own code only. PyMuPDF stays under AGPL-3.0 or a commercial licence, so its terms must be met before images are shared or the application is hosted for others |
 
 ## Verified configuration
 
 | Item | Value |
 |---|---|
-| Gemini generation model | `gemini-3.5-flash-lite` works with the adapter (15/12/2026). `gemini-3.8-flash` and `gemini-3.6-flash` were overloaded |
-| Gemini embedding model and dimension | `gemini-embedding-001`, 768: works (15/12/2026) |
+| Gemini generation model | `gemini-3.5-flash-lite` works with the adapter (15/12/2026). `gemini-3.8-flash` and `gemini-3.6-flash` were overloaded. `gemini-2.5-flash` answers 404: closed to new users |
+| Gemini embedding model and dimension | `gemini-embedding-001`, 768: works (15/12/2026). `text-embedding-004` answers 404 |
 | Daily limits and billing tier of the project | NOT VERIFIED. Visible only in AI Studio |
-| Regions of Supabase and Render | NOT CHOSEN. Not needed for local acceptance |
+| Regions of Supabase and Render | Supabase `eu-west-1`, seen from its address. Render: NOT VERIFIED |
