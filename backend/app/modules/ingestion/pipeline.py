@@ -1,10 +1,11 @@
 """Process one uploaded document: parse, chunk, embed, find topics, then store it all at once."""
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete
 
 from app.adapters.ai.base import Passage
 from app.core.container import Services
-from app.models import Chunk, Document, Profile, Workspace
+from app.models import Chunk, Document, Workspace
+from app.modules.auth.service import require_consent
 from app.modules.generation import generate
 from app.modules.ingestion.chunking import ChunkDraft, chunk
 from app.modules.ingestion.parsing import parse
@@ -22,11 +23,9 @@ def embedding_text(draft: ChunkDraft) -> str:
 def ingest(services: Services, claimed: ClaimedJob) -> None:
     with services.database.session() as session:
         document = session.get_one(Document, claimed.document_id)
-        locale = session.scalar(
-            select(Profile.locale)
-            .join(Workspace, Workspace.owner_id == Profile.user_id)
-            .where(Workspace.id == document.workspace_id)
-        )
+        owner_id = session.get_one(Workspace, document.workspace_id).owner_id
+        # Consent may have been withdrawn after the upload.
+        locale = require_consent(session, owner_id).locale
     data = services.storage.get(document.object_key)
     parsed = parse(data, document.mime)
     drafts = chunk(parsed.segments)

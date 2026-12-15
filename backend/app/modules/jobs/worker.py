@@ -40,6 +40,8 @@ def _record_failure(services: Services, claimed: jobs.ClaimedJob, exc: Exception
         code, permanent = exc.code, True
     elif isinstance(exc, AppError):
         code, retry_after = exc.code, exc.retry_after
+        # 429 and 5xx pass with time. Anything else needs the learner to act.
+        permanent = exc.status < 500 and exc.status != 429
     # The message may quote document text, so only the type is logged.
     logger.warning("job %s: %s (%s)", claimed.id, code, type(exc).__name__)
     try:

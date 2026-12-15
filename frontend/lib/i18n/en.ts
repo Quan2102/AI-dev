@@ -309,4 +309,29 @@ export const en: Record<MessageKey, string> = {
   "analytics.date": "Last tested",
   "analytics.method":
     "The first quiz sets the score. Each later quiz counts 70% of the old score and 30% of the new result. It is an estimate to guide revision, not a measure of ability.",
+
+  "nav.settings": "Settings",
+  "settings.title": "Settings",
+  "settings.display": "Display",
+  "settings.language": "Language",
+  "settings.languageHint": "New answers, summaries and questions use this language too.",
+  "settings.theme": "Theme",
+  "settings.theme.system": "Match device",
+  "settings.theme.light": "Light",
+  "settings.theme.dark": "Dark",
+  "settings.privacy": "Privacy",
+  "settings.consentGiven": "You agreed on {date}.",
+  "settings.consentEffect":
+    "If you withdraw, you can still see existing data, but you cannot upload, ask, summarize or create quizzes.",
+  "settings.withdraw": "Withdraw consent",
+  "settings.data": "Your data",
+  "settings.exportText":
+    "A JSON file with document text, conversations, summaries, quiz attempts and scores. Download original files from each document's page.",
+  "settings.export": "Download my data",
+  "settings.delete": "Delete account",
+  "settings.deleteTitle": "Delete this account?",
+  "settings.deleteText":
+    "Deleting the account removes all your files, conversations, quiz attempts and scores. This cannot be undone.",
+  "settings.deleteConfirm": "Type {email} to confirm",
+  "settings.deleteForever": "Delete permanently",
 };

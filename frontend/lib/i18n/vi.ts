@@ -300,6 +300,31 @@ export const vi = {
   "analytics.date": "Kiểm tra gần nhất",
   "analytics.method":
     "Bài đầu tiên đặt điểm ban đầu. Mỗi bài sau tính 70% điểm cũ và 30% kết quả mới. Đây là ước lượng để định hướng ôn tập, không phải thước đo năng lực.",
+
+  "nav.settings": "Cài đặt",
+  "settings.title": "Cài đặt",
+  "settings.display": "Hiển thị",
+  "settings.language": "Ngôn ngữ",
+  "settings.languageHint": "Câu trả lời, tóm tắt và câu hỏi mới cũng dùng ngôn ngữ này.",
+  "settings.theme": "Giao diện",
+  "settings.theme.system": "Theo thiết bị",
+  "settings.theme.light": "Sáng",
+  "settings.theme.dark": "Tối",
+  "settings.privacy": "Quyền riêng tư",
+  "settings.consentGiven": "Bạn đã đồng ý ngày {date}.",
+  "settings.consentEffect":
+    "Nếu rút lại, bạn vẫn xem được dữ liệu cũ nhưng không thể tải lên, hỏi đáp, tóm tắt hay tạo bài kiểm tra.",
+  "settings.withdraw": "Rút lại đồng ý",
+  "settings.data": "Dữ liệu của bạn",
+  "settings.exportText":
+    "Tệp JSON gồm nội dung tài liệu, hội thoại, tóm tắt, bài làm và điểm. Tệp gốc tải riêng ở trang từng tài liệu.",
+  "settings.export": "Tải dữ liệu của tôi",
+  "settings.delete": "Xóa tài khoản",
+  "settings.deleteTitle": "Xóa tài khoản này?",
+  "settings.deleteText":
+    "Xóa tài khoản sẽ xóa mọi tệp, hội thoại, bài làm và điểm của bạn. Không thể hoàn tác.",
+  "settings.deleteConfirm": "Nhập {email} để xác nhận",
+  "settings.deleteForever": "Xóa vĩnh viễn",
 } as const;
 
 export type MessageKey = keyof typeof vi;
