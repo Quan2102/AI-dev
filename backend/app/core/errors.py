@@ -15,16 +15,26 @@ HTTP_CODES = {
 
 
 class AppError(Exception):
-    """An expected failure that the caller can act on."""
+    """An expected failure that the caller can act on.
+
+    `reason` names the token check that failed. It is a fixed word, never a token value.
+    """
 
     def __init__(
-        self, status: int, code: str, message: str, *, retry_after: int | None = None
+        self,
+        status: int,
+        code: str,
+        message: str,
+        *,
+        retry_after: int | None = None,
+        reason: str | None = None,
     ) -> None:
         super().__init__(message)
         self.status = status
         self.code = code
         self.message = message
         self.retry_after = retry_after
+        self.reason = reason
 
 
 def not_found() -> AppError:
@@ -33,13 +43,20 @@ def not_found() -> AppError:
 
 
 def error_response(
-    request: Request, status: int, code: str, message: str, retry_after: int | None = None
+    request: Request,
+    status: int,
+    code: str,
+    message: str,
+    retry_after: int | None = None,
+    reason: str | None = None,
 ) -> JSONResponse:
     headers = {}
     if retry_after is not None:
         headers["Retry-After"] = str(retry_after)
     if status == 401:
-        headers["WWW-Authenticate"] = "Bearer"
+        # RFC 6750 section 3.1
+        detail = f' error="invalid_token", error_description="{reason}"' if reason else ""
+        headers["WWW-Authenticate"] = f"Bearer{detail}"
     request_id = getattr(request.state, "request_id", "")
     content = {"code": code, "message": message, "request_id": request_id}
     return JSONResponse(content, status_code=status, headers=headers)
@@ -48,7 +65,9 @@ def error_response(
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
-        return error_response(request, exc.status, exc.code, exc.message, exc.retry_after)
+        return error_response(
+            request, exc.status, exc.code, exc.message, exc.retry_after, exc.reason
+        )
 
     @app.exception_handler(HTTPException)
     async def handle_http_error(request: Request, exc: HTTPException) -> JSONResponse:

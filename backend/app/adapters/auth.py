@@ -36,8 +36,21 @@ class IdentityProvider(Protocol):
         """Remove the account. Deleting a missing account succeeds."""
 
 
-def invalid_token() -> AppError:
-    return AppError(401, "unauthenticated", "Sign in again")
+def invalid_token(reason: str | None = None) -> AppError:
+    return AppError(401, "unauthenticated", "Sign in again", reason=reason)
+
+
+REJECTIONS = (
+    (jwt.InvalidIssuerError, "issuer"),
+    (jwt.InvalidAudienceError, "audience"),
+    (jwt.ExpiredSignatureError, "expired"),
+    (jwt.InvalidSignatureError, "signature"),
+    (jwt.PyJWKClientError, "signing key"),
+)
+
+
+def _rejection(error: jwt.PyJWTError) -> str:
+    return next((reason for kind, reason in REJECTIONS if isinstance(error, kind)), "malformed")
 
 
 def _identity(claims: dict[str, Any]) -> Identity:
@@ -95,8 +108,8 @@ class SupabaseIdentity:
             raise AppError(
                 503, "auth_unavailable", "Sign-in service is unavailable", retry_after=10
             ) from None
-        except jwt.PyJWTError:
-            raise invalid_token() from None
+        except jwt.PyJWTError as error:
+            raise invalid_token(_rejection(error)) from None
         return _identity(claims)
 
     def delete_user(self, user_id: uuid.UUID) -> None:

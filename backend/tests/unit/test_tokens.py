@@ -5,9 +5,11 @@ from pathlib import Path
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
 from app.adapters.auth import DemoIdentityService, SupabaseIdentity
-from app.core.errors import AppError
+from app.core.errors import AppError, install_error_handlers
 
 ISSUER = "https://project.supabase.co/auth/v1"
 KEY = ec.generate_private_key(ec.SECP256R1())
@@ -74,6 +76,41 @@ def test_supabase_rejects_invalid_tokens(supabase: SupabaseIdentity, token: str)
     with pytest.raises(AppError) as caught:
         supabase.verify(token)
     assert caught.value.status == 401
+
+
+@pytest.mark.parametrize(
+    ("token", "reason"),
+    [
+        (supabase_token(iss="https://evil.example.com"), "issuer"),
+        (supabase_token(aud="anon"), "audience"),
+        (supabase_token(exp=datetime.now(UTC) - timedelta(minutes=2)), "expired"),
+        (supabase_token(key=OTHER_KEY), "signature"),
+        ("not-a-token", "malformed"),
+    ],
+)
+def test_a_rejected_token_names_the_failed_check(
+    supabase: SupabaseIdentity, token: str, reason: str
+):
+    """Without it a wrong cloud setting looks the same as an expired session."""
+    app = FastAPI()
+    install_error_handlers(app)
+    app.get("/")(lambda: supabase.verify(token))
+    response = TestClient(app).get("/")
+    assert response.status_code == 401
+    assert response.headers["WWW-Authenticate"] == (
+        f'Bearer error="invalid_token", error_description="{reason}"'
+    )
+    assert "evil" not in response.text
+
+
+def test_an_unknown_signing_key_is_named():
+    def unknown(token: str) -> object:
+        raise jwt.PyJWKClientError("no such key")
+
+    identity = SupabaseIdentity("https://p.supabase.co", "s", ISSUER, "authenticated", unknown)
+    with pytest.raises(AppError) as caught:
+        identity.verify(supabase_token())
+    assert caught.value.reason == "signing key"
 
 
 @pytest.fixture
