@@ -1,0 +1,8 @@
+title = "StudyFlow secret scan"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Published local demo defaults; live environments reject the demo adapters"
+regexes = ['''local-demo-signing-key-not-for-production''', '''studyflow-demo''']

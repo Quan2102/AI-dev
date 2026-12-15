@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build && node scripts/csp.mjs",
+    "verify:export": "node scripts/verify-export.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run"
   },
