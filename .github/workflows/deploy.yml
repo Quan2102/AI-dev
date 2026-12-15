@@ -1,0 +1,139 @@
+name: Deploy
+
+# Manual only. Give the exact main commit that CI has already passed.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full SHA of a green commit on main
+        required: true
+        type: string
+      confirm:
+        description: Type "deploy" to authorize this release
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+env:
+  SHA: ${{ inputs.sha }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check the authorization and the SHA format
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          REF: ${{ github.ref }}
+        run: |
+          test "$CONFIRM" = deploy
+          test "$REF" = refs/heads/main
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a commit that belongs to main
+        run: git merge-base --is-ancestor "$SHA" origin/main
+      - name: Require a successful CI run for this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&event=push&branch=main" \
+            --jq '[.workflow_runs[] | select(.conclusion == "success")][0].html_url // error("no green CI run")' \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    # Protect this environment with a required reviewer where the GitHub plan allows it.
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    env:
+      API_URL: ${{ vars.API_URL }}
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Migrate the database
+        working-directory: backend
+        env:
+          APP_ENV: local
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+        run: |
+          test -n "$MIGRATION_DATABASE_URL"
+          pip install --quiet --require-hashes -r requirements.txt
+          alembic upgrade head
+
+      - name: Deploy the API to Render
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+        run: |
+          api="https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys"
+          auth="Authorization: Bearer $RENDER_API_KEY"
+          id=$(curl --fail-with-body --silent --show-error -X POST "$api" -H "$auth" \
+            -H 'Content-Type: application/json' -d "{\"commitId\": \"$SHA\"}" | jq -er .id)
+          for _ in $(seq 90); do
+            status=$(curl --fail --silent --show-error "$api/$id" -H "$auth" | jq -er .status)
+            echo "$status"
+            case "$status" in
+              live) exit 0 ;;
+              *failed|canceled|deactivated) exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "Render did not finish in time" >&2
+          exit 1
+
+      - name: Deploy the frontend to Vercel
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_BASE_URL: ${{ vars.API_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: |
+          # An empty Supabase URL would publish the demo sign-in.
+          test -n "$NEXT_PUBLIC_SUPABASE_URL"
+          npm ci
+          npm run build
+          npm run verify:export
+          cp vercel.json out/
+          npx --yes vercel@69.2.0 deploy out --prod --yes --token "$VERCEL_TOKEN"
+
+      - name: Smoke test the deployed addresses
+        run: bash scripts/smoke.sh "$APP_URL" "$API_URL"
+
+      - name: Record the release
+        if: always()
+        run: |
+          {
+            echo "| Item | Value |"
+            echo "|---|---|"
+            echo "| Commit | $SHA |"
+            echo "| App | $APP_URL |"
+            echo "| API | $API_URL |"
+            echo "| Result | ${{ job.status }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
