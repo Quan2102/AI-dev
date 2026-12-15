@@ -53,7 +53,7 @@ export function StudyTab({ workspaceId }: { workspaceId: string }) {
                 <h2 id="summaries" className="mb-3">
                   {t("study.summaries")}
                 </h2>
-                <ul className="divide-y border-y">
+                <ul className="divide-y rounded-panel border bg-surface px-4 md:px-5">
                   {ready.map(({ id, filename }) => (
                     <li key={id} className="py-3">
                       <Link

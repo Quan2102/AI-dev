@@ -7,6 +7,7 @@
   --ink: #0f172a;
   --muted: #475569;
   --primary: #4f46e5;
+  --primary-strong: #4338ca;
   --on-primary: #ffffff;
   --soft: #eef2ff;
   --line: #e2e8f0;
@@ -14,6 +15,15 @@
   --ok: #047857;
   --warn: #b45309;
   --bad: #b91c1c;
+  --band: #eef2ff;
+  --marker: #fef08a;
+  --sky-tint: #e0f2fe;
+  --sky-ink: #0369a1;
+  --teal-tint: #ccfbf1;
+  --teal-ink: #0f766e;
+  --plum-tint: #fae8ff;
+  --plum-ink: #a21caf;
+  --lift: 0 1px 2px rgb(15 23 42 / 0.06), 0 16px 40px -20px rgb(49 46 129 / 0.28);
 }
 
 [data-theme="dark"] {
@@ -23,6 +33,7 @@
   --ink: #f8fafc;
   --muted: #cbd5e1;
   --primary: #a5b4fc;
+  --primary-strong: #c7d2fe;
   --on-primary: #0f172a;
   --soft: #312e81;
   --line: #334155;
@@ -30,6 +41,15 @@
   --ok: #6ee7b7;
   --warn: #fcd34d;
   --bad: #fca5a5;
+  --band: #1e1b4b;
+  --marker: #5c4d0c;
+  --sky-tint: #0c4a6e;
+  --sky-ink: #bae6fd;
+  --teal-tint: #134e4a;
+  --teal-ink: #99f6e4;
+  --plum-tint: #701a75;
+  --plum-ink: #f5d0fe;
+  --lift: 0 16px 40px -20px rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
@@ -38,6 +58,7 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
   --color-on-primary: var(--on-primary);
   --color-soft: var(--soft);
   --color-line: var(--line);
@@ -45,6 +66,15 @@
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
+  --color-band: var(--band);
+  --color-marker: var(--marker);
+  --color-sky-tint: var(--sky-tint);
+  --color-sky-ink: var(--sky-ink);
+  --color-teal-tint: var(--teal-tint);
+  --color-teal-ink: var(--teal-ink);
+  --color-plum-tint: var(--plum-tint);
+  --color-plum-ink: var(--plum-ink);
+  --shadow-lift: var(--lift);
   --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
   --radius-control: 10px;
   --radius-panel: 12px;
@@ -58,6 +88,7 @@
     scroll-padding-top: 80px;
   }
   body {
+    overflow-x: clip;
     background: var(--canvas);
     color: var(--ink);
     font-size: 15px;
@@ -78,8 +109,9 @@
   }
   @media (width >= 48rem) {
     h1 {
-      font-size: 28px;
-      line-height: 36px;
+      font-size: 30px;
+      line-height: 40px;
+      letter-spacing: -0.01em;
     }
   }
   button:not(:disabled),

@@ -36,7 +36,7 @@ export function MarginNote({ number, title, location, quote, active, children }:
   return (
     <li
       className={cn(
-        "border-l-2 py-0.5 pl-4 text-[13px] leading-5",
+        "border-l-[3px] py-0.5 pl-4 text-[13px] leading-5",
         active ? "border-primary" : "border-line",
       )}
       aria-current={active || undefined}
@@ -46,7 +46,7 @@ export function MarginNote({ number, title, location, quote, active, children }:
         {label && `, ${label}`}
       </p>
       <blockquote className="mt-1 whitespace-pre-line break-words text-muted">
-        <span className={cn(active && "bg-soft text-ink")}>{quote}</span>
+        <span className={cn(active && "box-decoration-clone bg-marker py-0.5 text-ink")}>{quote}</span>
       </blockquote>
       {children}
     </li>

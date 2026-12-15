@@ -27,10 +27,10 @@ export function WorkspaceTabs({ workspaceId, current }: Props) {
               href={href(workspaceId)}
               aria-current={id === current ? "page" : undefined}
               className={cn(
-                "-mb-px block border-b-2 py-2.5 whitespace-nowrap outline-offset-[-2px]",
+                "-mb-px block border-b-[3px] py-3 whitespace-nowrap outline-offset-[-2px]",
                 id === current
-                  ? "border-primary font-semibold"
-                  : "border-transparent text-muted hover:text-ink",
+                  ? "border-primary font-semibold text-primary"
+                  : "border-transparent text-muted hover:border-control hover:text-ink",
               )}
             >
               {t(label)}

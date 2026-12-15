@@ -32,7 +32,7 @@ function Overview({ workspaceId }: { workspaceId: string }) {
                 total: items.length,
               })}
             </p>
-            {next && <NextStep workspaceId={workspaceId} recommendation={next} />}
+            {next && <NextStep workspaceId={workspaceId} recommendation={next} featured />}
           </div>
         )
       }

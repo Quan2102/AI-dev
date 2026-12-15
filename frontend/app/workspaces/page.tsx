@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { EmptyState, QueryView } from "@/components/ui/states";
 import { WorkspaceDialog } from "@/components/workspaces/workspace-dialog";
+import { WorkspaceMark } from "@/components/workspaces/workspace-mark";
 import { useDate, useT } from "@/lib/i18n";
 import { useWorkspaces } from "@/lib/queries";
 import { fold } from "@/lib/text";
@@ -33,7 +34,7 @@ function Workspaces() {
   );
 
   return (
-    <div className="max-w-[720px]">
+    <div className="max-w-[1056px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageTitle>{t("nav.workspaces")}</PageTitle>
         {count > 0 && count < MAX_WORKSPACES && create}
@@ -57,7 +58,7 @@ function Workspaces() {
                     placeholder={t("workspace.search")}
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    className="mb-4"
+                    className="mb-5 max-w-[400px]"
                   />
                 )}
                 {shown.length === 0 ? (
@@ -65,22 +66,25 @@ function Workspaces() {
                     {t("workspace.noMatch", { search })}
                   </p>
                 ) : (
-                  <ul className="border-t">
+                  <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {shown.map((workspace) => (
-                      <li key={workspace.id} className="border-b">
+                      <li key={workspace.id}>
                         <Link
                           href={`/workspace/?id=${workspace.id}`}
-                          className="flex items-center justify-between gap-4 py-4 hover:text-primary"
+                          className="group flex h-full items-center gap-4 rounded-panel border bg-surface p-5 transition-[border-color,box-shadow] duration-150 hover:border-primary hover:shadow-lift"
                         >
-                          <span className="min-w-0">
-                            <span className="block font-medium break-words">{workspace.title}</span>
+                          <WorkspaceMark id={workspace.id} />
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-base font-semibold break-words">
+                              {workspace.title}
+                            </span>
                             <span className="text-[13px] leading-5 text-muted">
                               {t("workspace.createdOn", {
                                 date: date(workspace.created_at),
                               })}
                             </span>
                           </span>
-                          <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
+                          <ChevronRight className="size-5 shrink-0 text-muted group-hover:text-primary" aria-hidden />
                         </Link>
                       </li>
                     ))}

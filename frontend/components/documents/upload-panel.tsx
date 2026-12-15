@@ -62,11 +62,16 @@ function UploadForm({ workspaceId, offerSample }: Props) {
         onDragLeave={() => setDragging(false)}
         onDrop={drop}
         className={cn(
-          "rounded-panel border border-dashed border-control bg-surface px-4 py-8 text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary",
+          "rounded-panel border-2 border-dashed border-control bg-surface px-4 py-10 transition-colors text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary",
           dragging && "border-primary bg-soft",
         )}
       >
-        <FileUp className="mx-auto size-6 text-primary" aria-hidden />
+        <span
+          aria-hidden
+          className="mx-auto grid size-12 place-items-center rounded-panel bg-soft text-primary"
+        >
+          <FileUp className="size-6" />
+        </span>
         {upload.isPending ? (
           <div className="mx-auto mt-3 max-w-[360px]">
             <label htmlFor={`${id}-progress`} className="break-words">

@@ -48,6 +48,7 @@ function Today({ studies }: { studies: Study[] }) {
           workspaceId={next.workspaceId}
           recommendation={next.recommendation}
           workspaceTitle={several ? titles.get(next.workspaceId) : undefined}
+          featured
         />
       ) : documents.length > 0 ? (
         <p className="text-muted">{t("chat.notReady")}</p>
@@ -86,17 +87,18 @@ function Today({ studies }: { studies: Study[] }) {
         </section>
       )}
 
+      <div className="grid items-start gap-x-8 gap-y-12 xl:grid-cols-2">
       {documents.length > 0 && (
         <section aria-labelledby="recent">
           <h2 id="recent" className="mb-3">
             {t("dashboard.documents")}
           </h2>
-          <ul className="divide-y border-y">
+          <ul className="divide-y rounded-panel border bg-surface px-4 md:px-5">
             {documents.map((document) => (
-              <li key={document.id} className="flex items-center justify-between gap-4 py-3">
+              <li key={document.id} className="flex items-center justify-between gap-4 py-3.5">
                 <Link
                   href={`/document/?id=${document.id}`}
-                  className="min-w-0 break-words hover:underline"
+                  className="min-w-0 font-medium break-words hover:text-primary hover:underline"
                 >
                   {document.filename}
                 </Link>
@@ -112,12 +114,12 @@ function Today({ studies }: { studies: Study[] }) {
           <h2 id="quizzes" className="mb-3">
             {t("dashboard.quizzes")}
           </h2>
-          <ul className="divide-y border-y">
+          <ul className="divide-y rounded-panel border bg-surface px-4 md:px-5">
             {attempts.map(({ quiz, attempt }) => (
-              <li key={attempt.id} className="flex items-center justify-between gap-4 py-3">
+              <li key={attempt.id} className="flex items-center justify-between gap-4 py-3.5">
                 <Link
                   href={`/results/?attempt=${attempt.id}`}
-                  className="min-w-0 break-words hover:underline"
+                  className="min-w-0 font-medium break-words hover:text-primary hover:underline"
                 >
                   {quizTitle(quiz)}
                 </Link>
@@ -132,6 +134,7 @@ function Today({ studies }: { studies: Study[] }) {
           </ul>
         </section>
       )}
+      </div>
     </div>
   );
 }

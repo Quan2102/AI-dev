@@ -11,6 +11,7 @@ import { useT } from "@/lib/i18n";
 import { useDeleteWorkspace, useWorkspace } from "@/lib/queries";
 import type { Workspace } from "@/lib/types";
 import { WorkspaceDialog } from "./workspace-dialog";
+import { WorkspaceMark } from "./workspace-mark";
 import { type WorkspaceTab, WorkspaceTabs } from "./workspace-tabs";
 
 function WorkspaceHeader({ workspace }: { workspace: Workspace }) {
@@ -20,7 +21,10 @@ function WorkspaceHeader({ workspace }: { workspace: Workspace }) {
   const remove = useDeleteWorkspace(workspace.id);
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <PageTitle className="min-w-0 break-words">{workspace.title}</PageTitle>
+      <div className="flex min-w-0 items-start gap-4">
+        <WorkspaceMark id={workspace.id} className="hidden sm:grid" />
+        <PageTitle className="min-w-0 break-words">{workspace.title}</PageTitle>
+      </div>
       <div className="flex gap-2">
         <Button variant="outline" onClick={() => setRenaming(true)}>
           <Pencil aria-hidden />

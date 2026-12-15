@@ -18,13 +18,13 @@ export function MasteryScales({ topics }: { topics: TopicMastery[] }) {
   const scoreText = useScoreText();
   return (
     <>
-      <ul className="divide-y border-y">
+      <ul className="divide-y rounded-panel border bg-surface px-4 md:px-5">
         {topics.map((item) => (
           <li
             key={item.topic.id}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 py-3 md:grid-cols-[200px_minmax(0,1fr)_200px]"
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 py-4 md:grid-cols-[200px_minmax(0,1fr)_200px]"
           >
-            <span className="min-w-0 break-words">{item.topic.label}</span>
+            <span className="min-w-0 font-medium break-words">{item.topic.label}</span>
             <EvidenceScale
               score={item.score}
               className="order-3 col-span-2 md:order-none md:col-span-1"

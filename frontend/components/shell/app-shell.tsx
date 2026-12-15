@@ -5,6 +5,7 @@ import { CalendarCheck, ChartLine, LogOut, Menu, Settings, Shapes } from "lucide
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
+import { BrandMark } from "@/components/brand-mark";
 import { LanguageSwitch } from "@/components/language-switch";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -45,8 +46,8 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
                 onClick={onNavigate}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-control px-3 md:min-h-10",
-                  current ? "bg-soft font-semibold text-primary" : "hover:bg-soft",
+                  "flex min-h-11 items-center gap-3 rounded-control px-3 transition-colors duration-150 md:min-h-10",
+                  current ? "bg-soft font-semibold text-primary" : "text-muted hover:bg-soft hover:text-ink",
                 )}
               >
                 <Icon className="size-5 shrink-0" aria-hidden />
@@ -136,7 +137,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="hidden border-r bg-surface lg:block">
         <div className="sticky top-0 flex h-[calc(100dvh-36px)] flex-col justify-between px-3 py-6">
           <div>
-            <Link href="/" className="mb-5 block px-3 text-base font-semibold">
+            <Link href="/" className="mb-7 flex items-center gap-2.5 px-3 text-base font-semibold">
+              <BrandMark />
               {t("app.name")}
             </Link>
             <Navigation />
@@ -145,7 +147,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-surface px-4 py-2 md:px-6 lg:hidden">
-        <span className="font-semibold">{t("app.name")}</span>
+        <span className="flex items-center gap-2.5 font-semibold">
+          <BrandMark />
+          {t("app.name")}
+        </span>
         <Button
           variant="ghost"
           size="icon"
@@ -164,7 +169,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main
         id="main"
         tabIndex={-1}
-        className="w-full max-w-[1184px] px-4 py-6 outline-none md:px-6 lg:p-8"
+        className="w-full max-w-[1184px] px-4 py-6 outline-none md:px-6 lg:px-10 lg:py-9"
       >
         {children}
       </main>

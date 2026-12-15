@@ -25,7 +25,7 @@ export function SkeletonRows({ rows = 3 }: { rows?: number }) {
 
 export function EmptyState({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-panel border border-dashed border-control px-6 py-10 text-center">
+    <div className="rounded-panel border border-dashed border-control bg-surface px-6 py-12 text-center">
       <p className="mx-auto max-w-[480px] text-muted">{children}</p>
       {action && <div className="mt-4 flex flex-wrap justify-center gap-3">{action}</div>}
     </div>

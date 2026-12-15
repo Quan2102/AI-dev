@@ -5,11 +5,12 @@ import { useLocationLabel } from "@/components/sources/margin-note";
 import { Button } from "@/components/ui/button";
 import { useDate, useT } from "@/lib/i18n";
 import type { Recommendation } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-type Props = { workspaceId: string; recommendation: Recommendation; workspaceTitle?: string };
+type Props = { workspaceId: string; recommendation: Recommendation; workspaceTitle?: string; featured?: boolean };
 
 /** One activity with the evidence behind it, a place to read and a matching quiz. */
-export function NextStep({ workspaceId, recommendation, workspaceTitle }: Props) {
+export function NextStep({ workspaceId, recommendation, workspaceTitle, featured }: Props) {
   const t = useT();
   const date = useDate();
   const location = useLocationLabel();
@@ -20,12 +21,15 @@ export function NextStep({ workspaceId, recommendation, workspaceTitle }: Props)
   return (
     <section
       aria-labelledby={`next-${topic.id}`}
-      className="rounded-panel border bg-surface p-4 md:p-6"
+      className={cn(
+        "rounded-panel border p-5 md:p-6",
+        featured ? "border-transparent bg-band md:p-8" : "bg-surface",
+      )}
     >
       {workspaceTitle && (
         <p className="text-[13px] leading-5 break-words text-muted">{workspaceTitle}</p>
       )}
-      <h2 id={`next-${topic.id}`} className="break-words">
+      <h2 id={`next-${topic.id}`} className={cn("break-words", featured && "md:text-[22px] md:leading-8")}>
         {t(`next.${kind}`, { topic: topic.label })}
       </h2>
       <p className="mt-1 text-muted">
@@ -36,7 +40,7 @@ export function NextStep({ workspaceId, recommendation, workspaceTitle }: Props)
         })}
         {score !== null && low_confidence && ` ${t("mastery.lowConfidence")}`}
       </p>
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div className="mt-5 flex flex-wrap gap-3">
         <Button asChild variant={readFirst ? "primary" : "outline"}>
           <Link href={`/document/?id=${reading.document_id}&chunk=${reading.chunk_id}`}>
             {t("next.read")}

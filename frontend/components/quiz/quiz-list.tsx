@@ -28,7 +28,7 @@ export function QuizList({ quizzes, onReady }: Props) {
           {errorText(t, start.error)}
         </Notice>
       )}
-      <ul className="divide-y border-y">
+      <ul className="divide-y rounded-panel border bg-surface px-4 md:px-5">
         {quizzes.map((quiz) => {
           const open = quiz.attempts.some(({ state }) => state === "in_progress");
           const finished = quiz.attempts.filter(({ state }) => state === "submitted");

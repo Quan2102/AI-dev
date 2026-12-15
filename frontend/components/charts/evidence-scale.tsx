@@ -22,7 +22,13 @@ export function EvidenceScale({ score, className }: { score: number | null; clas
       ))}
       {score !== null && (
         <div
-          className="absolute top-0.5 -ml-2 size-4 rounded-full border-[3px] border-canvas bg-primary"
+          className="absolute top-2 left-0 h-1 rounded-full bg-primary"
+          style={{ width: `${score}%` }}
+        />
+      )}
+      {score !== null && (
+        <div
+          className="absolute top-0.5 -ml-2 size-4 rounded-full border-[3px] border-surface bg-primary"
           style={{ left: `${score}%` }}
         />
       )}
