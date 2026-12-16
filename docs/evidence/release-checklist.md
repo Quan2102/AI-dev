@@ -16,7 +16,7 @@ State on 16/12/2026. **Accepted by the owner for academic submission, running lo
 | AI quality and answer time | `docs/evidence/ai-evaluation.md` | Academic sample passed: 16 of 16 in the AI assistant's review, 4 of 4 abstentions. PRD target **INCOMPLETE**: 20 of 120 items, no human labels |
 | Usability: 4 of 5 pilot users | – | **NOT RUN** |
 | Privacy notice approved | Settings and upload screen | Approved by the owner on 15/12/2026 |
-| CD: deployment and cloud smoke | `docs/evidence/deployment.md` | Deployed to Vercel, Render and Supabase. Public smoke test: **Pass**, 14 of 14. Signed-in test: **FAIL**, the API rejects valid sessions. Local acceptance: Pass |
+| CD: deployment and cloud smoke | `docs/evidence/deployment.md` | Deployed to Vercel, Render and Supabase. Public smoke test: **FAIL**, 14 of 15, the API still offers demo accounts. Signed-in test: **FAIL**, the API rejects valid sessions. Local acceptance: Pass |
 | HANDOVER: package, checksum, guides | Steps 35 and 36 | See `docs/evidence/package-manifest.md` |
 
 ## Restore test of 15/12/2026

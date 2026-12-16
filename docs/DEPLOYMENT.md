@@ -1,6 +1,6 @@
 # Deployment
 
-**Status on 16/12/2026: deployed to the cloud. Public smoke test passed; use after sign-in does not work yet.** Results and open problems are in [`evidence/deployment.md`](evidence/deployment.md).
+**Status on 16/12/2026: deployed to the cloud. The API still runs with demo accounts, so use after sign-in does not work yet.** Results and open problems are in [`evidence/deployment.md`](evidence/deployment.md).
 
 | Part | Address |
 |---|---|
@@ -51,7 +51,8 @@ Target: Supabase (database, auth, files), Render (API), Vercel (frontend). Check
 
 1. **Supabase.** Create the project. Enable the `vector` extension. Create a *private* bucket with the name in `STORAGE_BUCKET`. Under Auth, keep email confirmation on, set the site URL to the Vercel address and allow only `<app>/reset/` as a redirect. Use asymmetric JWT signing keys; the API rejects the legacy shared secret.
 2. **Gemini.** Create a key in an eligible project. Verify model IDs and the 768-dimension output with one small request, then set the global limits below **half** of the daily limits shown in AI Studio. Use `gemini-embedding-001`. [`HOSTING_CHECK.md`](HOSTING_CHECK.md) explains both rules.
-3. **Render.** Create a Docker web service from `backend/`, with one instance, health path `/health/live` and auto-deploy **off**. Enter the backend variables from `.env.example` with `APP_ENV=production`, `AUTH_ADAPTER=supabase`, `STORAGE_ADAPTER=supabase`, `AI_PROVIDER=gemini` and `CORS_ORIGINS=<app origin>`. Three values are easy to get wrong:
+3. **Render.** Create a Docker web service from `backend/`, with one instance, health path `/health/live` and auto-deploy **off**. Enter the backend variables from `.env.example` with `APP_ENV=production`, `AUTH_ADAPTER=supabase`, `STORAGE_ADAPTER=supabase`, `AI_PROVIDER=gemini` and `CORS_ORIGINS=<app origin>`. Four values are easy to get wrong:
+   - `APP_ENV` and `AUTH_ADAPTER`: without them the API starts with simulated accounts and answers 401 to every real session. With `APP_ENV=production` it refuses to start in that state.
    - `DATABASE_URL`: use the **session pooler** address from Supabase (port 5432, user `postgres.<project>`). The direct address `db.<project>.supabase.co` has only IPv6, which Render cannot reach; `/health/ready` then answers 503. The same applies to `MIGRATION_DATABASE_URL` in GitHub Actions and on networks without IPv6.
    - `SUPABASE_JWT_ISSUER`: exactly `https://<project>.supabase.co/auth/v1`, without a slash at the end. Otherwise every signed-in request answers 401.
    - `AI_GENERATION_MODEL=gemini-3.5-flash-lite` and `AI_EMBEDDING_MODEL=gemini-embedding-001`.

@@ -25,6 +25,11 @@ has_status() { local want=$1; shift; [ "$(status "$@")" = "$want" ]; }
 header() { curl --silent --max-time 20 --dump-header - --output /dev/null "$@" | tr -d '\r'; }
 has_header() { local pattern=$1; shift; header "$@" | grep -iE "$pattern" >/dev/null; }
 lacks_header() { ! has_header "$@"; }
+uses_real_accounts() {
+  local schema
+  schema=$(curl --silent --fail --max-time 20 "$api/openapi.json") || return 1
+  [[ $schema != *'"/demo/'* ]]
+}
 
 # A free host may need a minute to wake up. Measure the cold start separately.
 started=$SECONDS
@@ -40,6 +45,8 @@ check "API rejects a missing token" has_status 401 "$api/api/v1/me"
 check "API rejects a forged token" has_status 401 -H "Authorization: Bearer forged" "$api/api/v1/me"
 check "API allows the app origin" has_header "^access-control-allow-origin: $app\$" -H "Origin: $app" "$api/health/live"
 check "API refuses other origins" lacks_header "^access-control-allow-origin:" -H "Origin: https://example.org" "$api/health/live"
+# The local demo runs on http. A public address must never offer simulated accounts.
+case "$app" in https://*) check "API has no demo accounts" uses_real_accounts ;; esac
 for route in / /login/ /register/ /dashboard/ /workspaces/ /settings/; do
   check "App serves $route" has_status 200 "$app$route"
 done
