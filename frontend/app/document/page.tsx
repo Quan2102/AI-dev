@@ -109,7 +109,7 @@ function DocumentView() {
           <>
             <DocumentHeader document={data} />
             {data.status === "ready" && (
-              <DocumentReader id={id} citedChunk={params.get("chunk")} />
+              <DocumentReader id={id} filename={data.filename} citedChunk={params.get("chunk")} />
             )}
           </>
         )}

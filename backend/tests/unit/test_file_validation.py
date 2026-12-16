@@ -4,7 +4,7 @@ import zipfile
 import pytest
 
 from app.core.errors import AppError
-from app.modules.documents.validation import DOCX, PDF, TXT, clean_filename, detect_type
+from app.modules.documents.validation import DOCX, PDF, PPTX, TXT, clean_filename, detect_type
 from tests import files
 
 
@@ -14,6 +14,8 @@ from tests import files
         ("bai-giang.pdf", files.pdf(["x"]), PDF),
         ("BAI.PDF", files.pdf(["x"]), PDF),
         ("ghi-chu.docx", files.docx_file(), DOCX),
+        # Contains a printerSettings1.bin, like many ordinary files from PowerPoint.
+        ("slide.pptx", files.pptx_file(), PPTX),
         ("ghi-chu.txt", "Mật mã".encode(), TXT),
         ("bom.txt", "Mật mã".encode("utf-8-sig"), TXT),
         ("utf16.txt", "Mật mã".encode("utf-16"), TXT),
@@ -40,6 +42,20 @@ def empty_zip() -> bytes:
         ("renamed.docx", files.pdf(["x"]), "unsupported_file"),
         ("archive.docx", empty_zip(), "unsupported_file"),
         ("truncated.docx", files.docx_file()[:200], "unsupported_file"),
+        ("renamed.pptx", files.docx_file(), "unsupported_file"),
+        ("renamed-slides.docx", files.pptx_file(), "unsupported_file"),
+        ("truncated.pptx", files.pptx_file()[:200], "unsupported_file"),
+        ("old.ppt", b"\xd0\xcf\x11\xe0", "unsupported_file"),
+        (
+            "macro.pptx",
+            files.with_zip_entry(files.pptx_file(), "ppt/vbaProject.bin", b"x"),
+            "unsupported_file",
+        ),
+        (
+            "bomb.pptx",
+            files.with_zip_entry(files.pptx_file(), "ppt/media/zeros", bytes(60 * 1024 * 1024)),
+            "unsupported_file",
+        ),
         ("binary.txt", b"abc\x00def", "unsupported_file"),
         ("latin.txt", "déjà".encode("latin-1"), "text_encoding"),
         (

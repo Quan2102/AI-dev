@@ -9,7 +9,7 @@ This file lists scope and acceptance checks; it never claims that work is done.
 |---|---|---|---|
 | F01 | Sign up, sign in, sign out, reset, delete account | missing, malformed, expired, wrong-issuer and wrong-audience tokens; unknown user | 13, 28 |
 | F02 | Create, rename, list, delete workspace | other owner's ID returns 404; fourth workspace rejected; blank title | 14 |
-| F03 | Upload PDF/DOCX/TXT, preview, retry, delete | oversized, spoofed extension, macro file, encrypted or scanned PDF, sixth document | 15 |
+| F03 | Upload PDF/DOCX/PPTX/TXT, preview, retry, delete | oversized, spoofed extension, macro file, encrypted or scanned PDF, sixth document | 15 |
 | F04 | Durable ingestion with source locations | crash during lease, repeated retry, duplicate chunks, provider failure | 16, 17 |
 | F05 | Grounded, cited chat | no evidence, forged citation ID, cross-workspace retrieval, prompt injection | 18, 19 |
 | F06 | Four summary modes with source links | long document, invalid source ID, document not ready | 21 |

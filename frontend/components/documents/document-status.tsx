@@ -4,6 +4,7 @@ import { CircleAlert, CircleCheck, Clock3, LoaderCircle } from "lucide-react";
 import { type MessageKey, useT } from "@/lib/i18n";
 import { vi } from "@/lib/i18n/vi";
 import { useLocale } from "@/lib/preferences";
+import { hasSlides } from "@/lib/text";
 import type { StudyDocument } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -51,13 +52,14 @@ export function FailureReason({ code }: { code: string | null }) {
 export function useFileFacts() {
   const t = useT();
   const locale = useLocale();
-  return ({ size, page_count }: StudyDocument) => {
+  return ({ filename, size, page_count }: StudyDocument) => {
     const kilobytes = size / 1024;
     const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
     const text =
       kilobytes < 1000
         ? `${number.format(Math.max(1, Math.round(kilobytes)))} KB`
         : `${number.format(kilobytes / 1024)} MB`;
-    return page_count ? `${text}, ${t("document.pages", { count: page_count })}` : text;
+    const unit = hasSlides(filename) ? "document.slides" : "document.pages";
+    return page_count ? `${text}, ${t(unit, { count: page_count })}` : text;
   };
 }

@@ -46,6 +46,16 @@ def test_an_answer_cites_the_real_document_and_page(an: User, rsa: str):
     assert "modulus n và số mũ công khai e" in citation["quote"]
 
 
+def test_an_answer_cites_the_slide_and_its_notes(an: User, services: Services):
+    workspace_id = workspace(an)
+    slides = files.pptx_file([("AES", files.RSA_PAGES[2]), ("RSA", "")], notes=files.RSA_PAGES[0])
+    assert upload(an, workspace_id, "mat-ma.pptx", slides).status_code == 202
+    drain(services)
+    citation = ask(an, conversation(an, workspace_id)).json()["answer"]["citations"][0]
+    assert (citation["filename"], citation["page_start"]) == ("mat-ma.pptx", 2)
+    assert "modulus n và số mũ công khai e" in citation["quote"]
+
+
 @pytest.mark.parametrize(
     "question", ["Thủ đô của nước Pháp là gì?", "Công thức nấu phở bò?", "???"]
 )

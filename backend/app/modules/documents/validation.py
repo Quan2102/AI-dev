@@ -9,6 +9,7 @@ from app.core.errors import AppError
 
 PDF = "application/pdf"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 TXT = "text/plain"
 
 MAX_ZIP_ENTRIES = 2_000
@@ -21,7 +22,7 @@ def rejected(code: str, message: str) -> AppError:
 
 
 def unsupported() -> AppError:
-    return rejected("unsupported_file", "Use a PDF, DOCX or TXT file")
+    return rejected("unsupported_file", "Use a PDF, DOCX, PPTX or TXT file")
 
 
 def clean_filename(raw: str) -> str:
@@ -52,8 +53,11 @@ def detect_type(filename: str, data: bytes) -> str:
                 raise unsupported()
             return PDF
         case ".docx":
-            _check_docx(data)
+            _check_office(data, "word/document.xml")
             return DOCX
+        case ".pptx":
+            _check_office(data, "ppt/presentation.xml")
+            return PPTX
         case ".txt":
             if "\x00" in decode_text(data):
                 raise unsupported()
@@ -62,16 +66,18 @@ def detect_type(filename: str, data: bytes) -> str:
             raise unsupported()
 
 
-def _check_docx(data: bytes) -> None:
+def _check_office(data: bytes, main_part: str) -> None:
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             entries = archive.infolist()
     except (zipfile.BadZipFile, ValueError, NotImplementedError):
         raise unsupported() from None
     names = {entry.filename.lower() for entry in entries}
-    if not {"[content_types].xml", "word/document.xml"} <= names:
+    if not {"[content_types].xml", main_part} <= names:
         raise unsupported()
-    if any("vbaproject" in name or name.endswith(".bin") for name in names):
+    # Binary parts hold macros or embedded programs, except the printer settings of PowerPoint.
+    binary = (n for n in names if not n.startswith("ppt/printersettings/"))
+    if any("vbaproject" in name or name.endswith(".bin") for name in binary):
         raise unsupported()
     # Declared sizes bound the work; zipfile fails if an entry expands past its declared size.
     if len(entries) > MAX_ZIP_ENTRIES or sum(e.file_size for e in entries) > MAX_ZIP_BYTES:

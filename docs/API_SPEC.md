@@ -80,7 +80,7 @@ One unit is one call to the AI provider, including every retry. A day starts at 
 }
 ```
 
-An abstention has `"status": "abstained"` and no citations. DOCX and TXT citations have `section` or a null location, never a page.
+An abstention has `"status": "abstained"` and no citations. For PPTX, `page_start`, `page_end` and `page_count` count slides and `section` is the slide title. DOCX and TXT citations have `section` or a null location, never a page.
 
 `GET /attempts/{id}` before submission
 

@@ -1,8 +1,10 @@
 import docx
+import pptx
 import pymupdf
 import pytest
+from pptx.util import Inches
 
-from app.modules.documents.validation import DOCX, PDF, TXT
+from app.modules.documents.validation import DOCX, PDF, PPTX, TXT
 from app.modules.ingestion.parsing import ParseError, parse
 from tests import files
 
@@ -39,6 +41,42 @@ def test_docx_tables_are_read_in_document_order():
     assert parse(buffer.getvalue(), DOCX).segments[0].text == "AES | 256 bit\n\nSau bảng."
 
 
+def test_pptx_text_keeps_its_slide_numbers():
+    parsed = parse(files.pptx_file(), PPTX)
+    assert parsed.page_count == 3
+    # The second slide is empty. It is skipped and the third keeps its number.
+    assert [(s.page, s.section) for s in parsed.segments] == [(1, "RSA"), (3, "AES")]
+    assert parsed.segments[0].text.startswith("RSA\n\nMật mã khóa công khai RSA.")
+
+
+def test_pptx_reads_text_boxes_groups_tables_and_notes():
+    presentation = pptx.Presentation()
+    slide = presentation.slides.add_slide(presentation.slide_layouts[5])  # title only
+    box = [Inches(1)] * 4
+    slide.shapes.add_textbox(*box).text_frame.text = "Ô chữ một.\nDòng hai."
+    group = slide.shapes.add_group_shape()
+    group.shapes.add_textbox(*box).text_frame.text = "Trong nhóm."
+    group.shapes.add_group_shape().shapes.add_textbox(*box).text_frame.text = "Nhóm lồng nhau."
+    table = slide.shapes.add_table(1, 2, *box).table
+    table.cell(0, 0).text, table.cell(0, 1).text = "AES", "256 bit"
+    slide.shapes.title.text = "Khóa"
+    slide.notes_slide.notes_text_frame.text = "Nhắc sinh viên về độ dài khóa."
+    segments = parse(files.saved(presentation), PPTX).segments
+    assert [(s.page, s.section, s.text) for s in segments] == [
+        (
+            1,
+            "Khóa",
+            "Khóa\n\nÔ chữ một.\n\nDòng hai.\n\nTrong nhóm.\n\nNhóm lồng nhau.\n\n"
+            "AES | 256 bit\n\nNhắc sinh viên về độ dài khóa.",
+        )
+    ]
+
+
+def test_a_slide_without_a_title_has_no_section():
+    segment = parse(files.pptx_file([(None, "Chỉ có nội dung.")]), PPTX).segments[0]
+    assert (segment.page, segment.section, segment.text) == (1, None, "Chỉ có nội dung.")
+
+
 def test_txt_headings_become_sections():
     text = "Mở đầu không có tiêu đề.\n\nHàm băm\n\nSHA-256 dài 256 bit.\n\nMD5 đã bị phá."
     segments = parse(text.encode(), TXT).segments
@@ -72,6 +110,10 @@ def scanned_pdf() -> bytes:
         (b" \n\n ", TXT, "empty_text"),
         (("chữ " * 30_000).encode(), TXT, "too_much_text"),
         (b"PK\x03\x04broken", DOCX, "malformed_file"),
+        (b"PK\x03\x04broken", PPTX, "malformed_file"),
+        (files.docx_file(), PPTX, "malformed_file"),
+        (files.pptx_file([("", "")]), PPTX, "empty_text"),
+        (files.pptx_file([("", "x")] * 51), PPTX, "too_many_pages"),
     ],
 )
 def test_unreadable_documents_fail_with_a_specific_code(data: bytes, mime: str, code: str):

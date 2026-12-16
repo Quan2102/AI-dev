@@ -159,6 +159,21 @@ describe("document reader", () => {
     expect(screen.getByText(/RSA là hệ/).closest("mark")).toBeNull();
   });
 
+  it("counts and labels slides instead of pages in a presentation", async () => {
+    query = new URLSearchParams({ id: "d1" });
+    mockApi({
+      "GET /documents/d1": (_init, url) => ({
+        ...doc({ filename: "bai-1.pptx", page_count: 12 }),
+        content: url.searchParams.get("include") === "content" ? passages : null,
+      }),
+      "GET /workspaces/w1": () => workspace,
+    });
+    renderPage(<DocumentPage />);
+    expect(await screen.findByRole("heading", { name: "Slide 1" })).toBeVisible();
+    expect(screen.getByText(/12 slide/)).toBeVisible();
+    expect(screen.queryByText(/trang/i)).toBeNull();
+  });
+
   it("has no reader until the document is ready", async () => {
     query = new URLSearchParams({ id: "d1" });
     mockApi({
@@ -186,5 +201,8 @@ describe("local file checks", () => {
       "file_too_large",
     );
     expect(codeOf(new File(["x"], "A.PDF"))).toBeUndefined();
+    expect(codeOf(new File(["x"], "Bài 1.PPTX"))).toBeUndefined();
+    expect(codeOf(new File(["x"], "cu.ppt"))).toBe("unsupported_file");
+    expect(upload.ACCEPTED.split(",")).toContain(".pptx");
   });
 });

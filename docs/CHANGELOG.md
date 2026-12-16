@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Accounts with sign-up, sign-in, password reset and deletion (F01).
-- Workspaces and private PDF, DOCX and TXT documents with preview, retry and deletion (F02, F03).
+- Workspaces and private PDF, DOCX, PPTX and TXT documents with preview, retry and deletion (F02, F03).
 - Background processing that survives a restart (F04).
 - Answers and four kinds of summary in which every statement cites a passage (F05, F06).
 - Quizzes of 5 to 10 questions that can be interrupted and are graded once on the server (F07, F08).
@@ -23,8 +23,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Known limitations
 
 - In the cloud, sign-up and password reset by email have not been tested. Gemini has been tried on 20 items, which is too few to state its quality.
-- Scanned PDFs are rejected, because there is no text recognition.
-- Pilot limits per learner: 3 workspaces, 5 documents, 5 MB and 50 pages per file, 20 AI calls a day.
+- Scanned PDFs are rejected, because there is no text recognition. Text inside pictures, charts and SmartArt of a presentation is not read.
+- A presentation with macros or embedded binary objects, such as old equations, is rejected. Export it as PDF.
+- Pilot limits per learner: 3 workspaces, 5 documents, 5 MB and 50 pages or slides per file, 20 AI calls a day.
 - A quiz is removed when one of its source documents is deleted.
 - On free hosting, processing pauses while the server sleeps.
 - Flashcards, study plans and spaced review (F14–F16) are not included.

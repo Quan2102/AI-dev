@@ -4,6 +4,7 @@ import io
 import zipfile
 
 import docx
+import pptx
 import pymupdf
 
 RSA_PAGES = [
@@ -40,6 +41,25 @@ def docx_file(paragraphs: list[tuple[str | None, str]] | None = None) -> bytes:
         if heading:
             document.add_heading(heading, level=1)
         document.add_paragraph(text)
+    buffer = io.BytesIO()
+    document.save(buffer)
+    return buffer.getvalue()
+
+
+def pptx_file(slides: list[tuple[str | None, str]] | None = None, *, notes: str = "") -> bytes:
+    """Slides are (title, text) pairs. The notes belong to the last slide."""
+    presentation = pptx.Presentation()
+    layout = presentation.slide_layouts[1]  # title and content
+    for title, text in slides or [("RSA", RSA_PAGES[0]), ("", ""), ("AES", RSA_PAGES[2])]:
+        slide = presentation.slides.add_slide(layout)
+        slide.shapes.title.text = title or ""
+        slide.placeholders[1].text = text
+    if notes:
+        slide.notes_slide.notes_text_frame.text = notes
+    return saved(presentation)
+
+
+def saved(document: object) -> bytes:
     buffer = io.BytesIO()
     document.save(buffer)
     return buffer.getvalue()

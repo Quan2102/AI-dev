@@ -32,6 +32,13 @@ def status(user: User, document_id: str) -> tuple[str, str | None]:
     return body["status"], body["error_code"]
 
 
+def test_slides_without_text_fail_with_a_clear_code(an: User, services: Services):
+    slides = files.pptx_file([("", "")])
+    body = upload(an, workspace(an), "anh.pptx", slides).json()
+    drain(services)
+    assert status(an, body["document"]["id"]) == ("failed", "empty_text")
+
+
 def test_a_document_becomes_ready(an: User, services: Services):
     body = upload(an, workspace(an), "bai.pdf", files.pdf()).json()
     assert an.get(f"/jobs/{body['job_id']}").json()["state"] == "queued"

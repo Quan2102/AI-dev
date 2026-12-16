@@ -4,8 +4,8 @@ Two providers implement one contract (`backend/app/adapters/ai/base.py`): Gemini
 
 ## From file to passages
 
-1. **Parse.** PDF by page (PyMuPDF), DOCX by heading, TXT by paragraph. Encrypted, damaged, scanned or oversized files fail with a specific code. There is no OCR.
-2. **Chunk.** About 500 tokens with about 80 tokens of overlap, never across a page or section. Each chunk keeps its character offsets and its real page or section. DOCX and TXT have no page numbers, so none are shown.
+1. **Parse.** PDF by page (PyMuPDF), DOCX by heading, PPTX by slide (python-pptx), TXT by paragraph. A slide gives its title, text boxes, groups, tables and speaker notes; pictures, charts, SmartArt and the repeated footer are not read. Encrypted, damaged, scanned or oversized files fail with a specific code. There is no OCR.
+2. **Chunk.** About 500 tokens with about 80 tokens of overlap, never across a page, slide or section. Each chunk keeps its character offsets and its real page or section. The page number of a PPTX chunk is its slide number. DOCX and TXT have no page numbers, so none are shown.
 3. **Embed.** Batches of 50, 768 dimensions, with the model name stored beside the vector. Vectors of another model are never compared.
 4. **Topics.** One call names the topics of the document and the passages about each. Topics with the same normalized label are merged within a workspace.
 

@@ -38,6 +38,16 @@ def test_docx_chunks_have_sections_and_no_invented_pages(an: User, services: Ser
     ]
 
 
+def test_pptx_chunks_keep_slide_numbers_and_titles(an: User, services: Services):
+    body = upload(an, workspace(an), "bai.pptx", files.pptx_file()).json()
+    drain(services)
+    assert an.get(f"/documents/{body['document']['id']}").json()["page_count"] == 3
+    assert [(c.section, c.page_start, c.page_end) for c in chunks(services)] == [
+        ("RSA", 1, 1),
+        ("AES", 3, 3),
+    ]
+
+
 def test_processing_again_replaces_chunks_instead_of_duplicating(an: User, services: Services):
     body = upload(an, workspace(an), "bai.pdf", files.pdf()).json()
     drain(services)

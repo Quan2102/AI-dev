@@ -4,10 +4,13 @@ import { useEffect, useRef } from "react";
 import { QueryView } from "@/components/ui/states";
 import { useT } from "@/lib/i18n";
 import { useDocumentContent } from "@/lib/queries";
+import { hasSlides } from "@/lib/text";
 import type { Passage } from "@/lib/types";
 
+type Props = { id: string; filename: string; citedChunk: string | null };
+
 /** The extracted text that every answer is based on. A cited passage is highlighted. */
-export function DocumentReader({ id, citedChunk }: { id: string; citedChunk: string | null }) {
+export function DocumentReader({ id, filename, citedChunk }: Props) {
   const t = useT();
   const content = useDocumentContent(id);
   return (
@@ -16,21 +19,23 @@ export function DocumentReader({ id, citedChunk }: { id: string; citedChunk: str
       <p className="text-[13px] leading-5 text-muted">{t("reader.hint")}</p>
       <div className="mt-4">
         <QueryView query={content}>
-          {(passages) => <Passages passages={passages} citedChunk={citedChunk} />}
+          {(passages) => <Passages passages={passages} slides={hasSlides(filename)} citedChunk={citedChunk} />}
         </QueryView>
       </div>
     </section>
   );
 }
 
-function Passages({ passages, citedChunk }: { passages: Passage[]; citedChunk: string | null }) {
+type PassagesProps = { passages: Passage[]; slides: boolean; citedChunk: string | null };
+
+function Passages({ passages, slides, citedChunk }: PassagesProps) {
   const t = useT();
   const cited = useRef<HTMLDivElement>(null);
   useEffect(() => cited.current?.scrollIntoView({ block: "center" }), [citedChunk]);
 
   return passages.map(({ chunk_id, page, section, text }, index) => {
     const previous = passages[index - 1];
-    const heading = page !== null ? t("reader.page", { page }) : section;
+    const heading = page !== null ? t(slides ? "reader.slide" : "reader.page", { page }) : section;
     const starts = heading && (previous?.page !== page || previous?.section !== section);
     const isCited = chunk_id === citedChunk;
     return (

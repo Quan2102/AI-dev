@@ -2,9 +2,11 @@
 
 import type { ReactNode } from "react";
 import { useT } from "@/lib/i18n";
+import { hasSlides } from "@/lib/text";
 import { cn } from "@/lib/utils";
 
 export type SourceLocation = {
+  filename?: string;
   page_start: number | null;
   page_end: number | null;
   section: string | null;
@@ -12,11 +14,12 @@ export type SourceLocation = {
 
 export function useLocationLabel() {
   const t = useT();
-  return ({ page_start, page_end, section }: SourceLocation): string | null => {
+  return ({ filename, page_start, page_end, section }: SourceLocation): string | null => {
     if (page_start !== null) {
+      const slides = hasSlides(filename);
       return page_end !== null && page_end !== page_start
-        ? t("source.pages", { start: page_start, end: page_end })
-        : t("source.page", { page: page_start });
+        ? t(slides ? "source.slides" : "source.pages", { start: page_start, end: page_end })
+        : t(slides ? "source.slide" : "source.page", { page: page_start });
     }
     return section ? t("source.section", { section }) : null;
   };

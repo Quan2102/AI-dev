@@ -4,11 +4,11 @@ import { ApiError } from "./http";
 import type { QueuedDocument } from "./types";
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
-export const ACCEPTED = ".pdf,.docx,.txt";
+export const ACCEPTED = ".pdf,.docx,.pptx,.txt";
 
 /** Quick local checks. The server repeats them against the actual content. */
 export function checkFile(file: File): void {
-  if (!/\.(pdf|docx|txt)$/i.test(file.name)) throw new ApiError(422, "unsupported_file");
+  if (!/\.(pdf|docx|pptx|txt)$/i.test(file.name)) throw new ApiError(422, "unsupported_file");
   if (file.size === 0) throw new ApiError(422, "empty_file");
   if (file.size > MAX_UPLOAD_BYTES) throw new ApiError(413, "file_too_large");
 }
