@@ -9,9 +9,9 @@
 | App (Vercel) | <https://ai-dev-frontend-psi.vercel.app> |
 | API (Render) | <https://ai-dev-2euy.onrender.com> |
 | Database, accounts, files | Supabase, region `eu-west-1` |
-| App revision | `c780b0ae`: its dark theme script was seen on the live page |
-| API revision | `dd4710f3` or later: a malformed token is answered with `error_description="malformed"` |
-| CI | [`c780b0ae`](https://github.com/Quan2102/AI-dev/actions/runs/49609492364) and [`03c66477`](https://github.com/Quan2102/AI-dev/actions/runs/49704000792): success, all required checks |
+| App revision | `c780b0a`: its dark theme script was seen on the live page |
+| API revision | `dd4710f` or later: a malformed token is answered with `error_description="malformed"` |
+| CI | [`c780b0a`](https://github.com/Quan2102/AI-dev/actions/runs/49609492364) and [`03c6647`](https://github.com/Quan2102/AI-dev/actions/runs/49704000792): success, all required checks |
 | Database schema | Revision `0002`: 22 tables, all with row level security, 47 indexes, `pgvector` 0.8.2, `vector(768)` |
 | Deployed by | The owner, from the Render and Vercel dashboards. The gated workflow `deploy.yml` was not used |
 
@@ -41,7 +41,7 @@ Signed-in flow, run twice with the sample document: through the API with two tem
 
 Afterwards Supabase held no test account and the bucket held no object.
 
-**PowerPoint files**, added in `02bbf95e` ([CI success](https://github.com/Quan2102/AI-dev/actions/runs/49711425282)). On the live API a synthetic three-slide `.pptx` was processed in 23 s; Gemini answered with a citation, a quiz was graded, and the accounts were deleted. Local results: pytest 367, Vitest 77, Playwright 20 of 20, and a citation from speaker notes that named slide 3. One of nine live answers on that day came back in Vietnamese without diacritics; eight repeats were correct.
+**PowerPoint files**, added in `694c00d` ([CI success, run on the identical tree `02bbf95`](https://github.com/Quan2102/AI-dev/actions/runs/49711425282)). On the live API a synthetic three-slide `.pptx` was processed in 23 s; Gemini answered with a citation, a quiz was graded, and the accounts were deleted. Local results: pytest 367, Vitest 77, Playwright 20 of 20, and a citation from speaker notes that named slide 3. One of nine live answers on that day came back in Vietnamese without diacritics; eight repeats were correct.
 
 ### Limits of this test
 

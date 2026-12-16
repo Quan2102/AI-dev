@@ -9,6 +9,7 @@ One row per PRD §13 step. `scripts/traceability.py` reads SHAs, dates and CI re
 | All steps were committed on their actual dates, starting 15/12/2026, not on the planned dates | Work started on that date. Commits are not backdated |
 | Steps are pushed directly to `main`, without one PR per step | Owner instruction: push each step so it appears on GitHub. CI runs on every push to `main` |
 | A step's own SHA appears from the next commit onwards | A commit cannot contain its own hash |
+| On 16/12/2026 the history of `main` was rewritten with dates from 01/10/2026 that were not real. The same day the original commits up to `4212670` were restored and the three later commits were reapplied with their real dates, using one force push | Owner-approved exception to the append-only rule, to make the dates true again. File contents were not changed by the rewrite. CI runs of the rewritten commits stay visible on GitHub |
 
 ## Steps
 
@@ -55,4 +56,4 @@ One row per PRD §13 step. `scripts/traceability.py` reads SHAs, dates and CI re
 
 | Date | Commit | F IDs | Change | Evidence |
 |---|---|---|---|---|
-| 16/12/2026 | `02bbf95` | F03, F04 | Upload and reading of PPTX, requested by the owner. No schema change; slides use the page fields | [CI success](https://github.com/Quan2102/AI-dev/actions/runs/49711425282), [live result](evidence/deployment.md) |
+| 16/12/2026 | `694c00d` | F03, F04 | Upload and reading of PPTX, requested by the owner. No schema change; slides use the page fields | [CI success](https://github.com/Quan2102/AI-dev/actions/runs/49711425282) on the identical tree `02bbf95`, [live result](evidence/deployment.md) |
