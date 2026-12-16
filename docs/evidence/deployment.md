@@ -41,6 +41,8 @@ Signed-in flow, run twice with the sample document: through the API with two tem
 
 Afterwards Supabase held no test account and the bucket held no object.
 
+**PowerPoint files**, added in `02bbf957` ([CI success](https://github.com/Quan2102/AI-dev/actions/runs/49711425282)). On the live API a synthetic three-slide `.pptx` was processed in 23 s; Gemini answered with a citation, a quiz was graded, and the accounts were deleted. Local results: pytest 367, Vitest 77, Playwright 20 of 20, and a citation from speaker notes that named slide 3. One of nine live answers on that day came back in Vietnamese without diacritics; eight repeats were correct.
+
 ### Limits of this test
 
 - The temporary accounts were created as confirmed through the Supabase admin API. **Sign-up with a confirmation email and password reset by email were NOT RUN** in the cloud.
