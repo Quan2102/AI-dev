@@ -1,6 +1,6 @@
 # Deployment
 
-**Status on 16/12/2026: deployed to the cloud. The API still runs with demo accounts, so use after sign-in does not work yet.** Results and open problems are in [`evidence/deployment.md`](evidence/deployment.md).
+**Status on 16/12/2026: deployed to the cloud and working.** The public smoke test (15 of 15) and the complete signed-in flow passed. Results and limits are in [`evidence/deployment.md`](evidence/deployment.md).
 
 | Part | Address |
 |---|---|

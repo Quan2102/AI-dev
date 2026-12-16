@@ -1,6 +1,6 @@
 # Release checklist
 
-State on 16/12/2026. **Accepted by the owner for academic submission, running locally with Docker Compose.** It is also deployed to the cloud, where use after sign-in does not work yet. It is **not** released for real learners: the gates listed at the end stay open.
+State on 16/12/2026. **Accepted by the owner for academic submission, running locally with Docker Compose.** It is also deployed to the cloud, where the signed-in flow passed. It is **not** released for real learners: the gates listed at the end stay open.
 
 | Gate (PRD §14) | Evidence | Result |
 |---|---|---|
@@ -16,7 +16,7 @@ State on 16/12/2026. **Accepted by the owner for academic submission, running lo
 | AI quality and answer time | `docs/evidence/ai-evaluation.md` | Academic sample passed: 16 of 16 in the AI assistant's review, 4 of 4 abstentions. PRD target **INCOMPLETE**: 20 of 120 items, no human labels |
 | Usability: 4 of 5 pilot users | – | **NOT RUN** |
 | Privacy notice approved | Settings and upload screen | Approved by the owner on 15/12/2026 |
-| CD: deployment and cloud smoke | `docs/evidence/deployment.md` | Deployed to Vercel, Render and Supabase. Public smoke test: **FAIL**, 14 of 15, the API still offers demo accounts. Signed-in test: **FAIL**, the API rejects valid sessions. Local acceptance: Pass |
+| CD: deployment and cloud smoke | `docs/evidence/deployment.md` | Deployed to Vercel, Render and Supabase. Public smoke test: **Pass**, 15 of 15. Signed-in flow: **Pass**, upload, cited Gemini answer, quiz, isolation and account deletion. Emails, backup and cold start: **NOT RUN**. Local acceptance: Pass |
 | HANDOVER: package, checksum, guides | Steps 35 and 36 | See `docs/evidence/package-manifest.md` |
 
 ## Restore test of 15/12/2026
@@ -26,6 +26,6 @@ The demo database was dumped with `pg_dump -Fc` and restored into an empty datab
 ## Open before a release for real learners
 
 1. The daily limits of the Gemini project, a complete evaluation run and a person to label it.
-2. Cloud: the three open problems in [`deployment.md`](deployment.md), then the signed-in smoke test, a backup and the cold-start time. Deployment through the gated workflow.
+2. Cloud: sign-up and password reset by email, a backup with restore and the cold-start time. Deployment through the gated workflow.
 3. An independent security review, a screen reader test by a person and the usability test with five learners.
 4. The PyMuPDF licence terms (see `docs/HOSTING_CHECK.md`).

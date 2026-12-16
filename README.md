@@ -8,7 +8,7 @@ The interface is in Vietnamese, with English available.
 
 ## Status
 
-Version 0.1.0, an academic project accepted for local use with Docker Compose. It is also [deployed to the cloud](docs/evidence/deployment.md), where use after sign-in does not work yet. All P0 features (F01–F13) work in the local demo. Gemini has been tried on a [small sample](docs/evidence/ai-evaluation.md). The [release checklist](docs/evidence/release-checklist.md) lists what is missing.
+Version 0.1.0, an academic project accepted for local use with Docker Compose. It is also [deployed to the cloud](docs/evidence/deployment.md), where the complete signed-in flow passed on 16/12/2026. All P0 features (F01–F13) work in the local demo. Gemini has been tried on a [small sample](docs/evidence/ai-evaluation.md). The [release checklist](docs/evidence/release-checklist.md) lists what is missing.
 
 ## Run the demo
 

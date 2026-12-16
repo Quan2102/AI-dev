@@ -2,7 +2,7 @@
 
 ## Cloud, 16/12/2026
 
-**Deployed, but not yet usable after sign-in.** The API runs with demo accounts by mistake. It rejects valid Supabase sessions, so no learner can open a workspace in the cloud yet.
+**Deployed and working.** On 16/12/2026 every check of the public smoke test (15 of 15) and of the signed-in flow passed on the live addresses, with real accounts, storage and Gemini. The checks that were not run are listed below.
 
 | Item | Value |
 |---|---|
@@ -10,8 +10,8 @@
 | API (Render) | <https://ai-dev-2euy.onrender.com> |
 | Database, accounts, files | Supabase, region `eu-west-1` |
 | App revision | `c780b0ae`: its dark theme script was seen on the live page |
-| API revision | Not visible from outside. The owner reads it in Render |
-| CI of `c780b0ae` | [success](https://github.com/Quan2102/AI-dev/actions/runs/49609492364), all required checks |
+| API revision | `dd4710f3` or later: a malformed token is answered with `error_description="malformed"` |
+| CI | [`c780b0ae`](https://github.com/Quan2102/AI-dev/actions/runs/49609492364) and [`03c66477`](https://github.com/Quan2102/AI-dev/actions/runs/49704000792): success, all required checks |
 | Database schema | Revision `0002`: 22 tables, all with row level security, 47 indexes, `pgvector` 0.8.2, `vector(768)` |
 | Deployed by | The owner, from the Render and Vercel dashboards. The gated workflow `deploy.yml` was not used |
 
@@ -21,22 +21,36 @@
 |---|---|
 | `/health/live` | 200 |
 | `/health/ready` | 200 `ready`. It was 503 until the API used the IPv4 session pooler |
-| `scripts/smoke.sh` on both addresses | 14 of 14 passed before the check for demo accounts was added; with it 1 of 15 fails. Covers health, missing and forged token, CORS, pages, 404, framing |
-| Browser | Home, sign-in and sign-up pages open without console errors. The dashboard sends a visitor to sign-in. No demo bar |
-| Sign-in at Supabase | Pass, with two temporary accounts |
-| `GET /me`, `PATCH /me`, `POST /workspaces` with a valid session | **FAIL**, 401 `unauthenticated`. Repeated after the owner changed the variables on Render: the same |
-| Signing in through the live page | **FAIL**: Supabase accepts the password, the API answers 401 and the page returns to sign-in |
-| Storage bucket `studyflow-documents` | Created on 16/12/2026, private |
-| Upload, answer, quiz, mastery, isolation, deletion | **NOT RUN**, because they need the step above |
-| Cold-start time | **NOT RUN** |
+| `scripts/smoke.sh` on both addresses | **Pass**, 15 of 15: health, missing and forged token, CORS, no demo accounts, pages, 404, framing |
+| Storage bucket `studyflow-documents` | Private, created on 16/12/2026 |
 
-All temporary accounts were removed. No document was uploaded.
+Signed-in flow, run twice with the sample document: through the API with two temporary accounts, then in Chromium through the live page with a third.
 
-### Open problems
+| Check | API | Browser |
+|---|---|---|
+| Sign in; the session survives a reload | Pass | Pass |
+| Consent; create a workspace | Pass, also rename | Pass |
+| Upload and process a document | Pass, 18 s | Pass |
+| Gemini answers with a citation; the citation opens its source | Pass, 10 s | Pass |
+| Gemini abstains when the document has no answer | Pass, 8 s | – |
+| Create, answer and submit a quiz; mastery changes | Pass | Pass, 5 questions |
+| No answer, explanation or source before submission | – | Pass, 15 question payloads |
+| A second account cannot read, change or open the data | Pass, 404 | – |
+| Delete the workspace | Pass | – |
+| Delete the account in the app; it is gone from Supabase | Pass | Pass |
 
-1. **The API runs with demo accounts.** Its public schema `/openapi.json` lists `/demo/auth/sign-in` and three more demo routes on 16/12/2026. They exist only when `AUTH_ADAPTER` is `demo`, which is the default, and `APP_ENV` is not `production`, which would refuse to start that way. This adapter rejects every Supabase session, which explains the 401. It also breaks the rule that simulated accounts are never public. Fix on Render: `APP_ENV=production` and `AUTH_ADAPTER=supabase`.
-2. **Earlier explanations were wrong.** This page first blamed a slash in `SUPABASE_JWT_ISSUER` and then an old build on Render. Neither was confirmed. `scripts/smoke.sh` did not notice the demo accounts; it now checks for them on public addresses and fails.
-3. **Model names.** With the project's key, Google answers 404 for `gemini-2.5-flash` and `text-embedding-004`. `gemini-3.5-flash-lite` and `gemini-embedding-001` work. The values on Render have not been seen.
+Afterwards Supabase held no test account and the bucket held no object.
+
+### Limits of this test
+
+- The temporary accounts were created as confirmed through the Supabase admin API. **Sign-up with a confirmation email and password reset by email were NOT RUN** in the cloud.
+- The browser logged one 403 during the flow. Its source was not traced; no step failed.
+- Cold-start time, backup and restore: **NOT RUN**.
+- One document and two questions show that the parts work together. They say nothing about the quality of the answers.
+
+### Problem solved on the way
+
+Until the morning of 16/12/2026 the API answered 401 to every valid session. Render had neither `APP_ENV=production` nor `AUTH_ADAPTER=supabase`, so the API ran with simulated accounts; `/openapi.json` listed the demo routes. The first two explanations recorded here, a slash in the issuer and an old build, were wrong. The owner corrected the variables, and `scripts/smoke.sh` now fails when a public address offers demo accounts.
 
 ## Local acceptance of 15/12/2026
 

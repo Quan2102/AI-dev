@@ -22,7 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Known limitations
 
-- In the cloud, use after sign-in does not work yet. Gemini has been tried on 20 items, which is too few to state its quality.
+- In the cloud, sign-up and password reset by email have not been tested. Gemini has been tried on 20 items, which is too few to state its quality.
 - Scanned PDFs are rejected, because there is no text recognition.
 - Pilot limits per learner: 3 workspaces, 5 documents, 5 MB and 50 pages per file, 20 AI calls a day.
 - A quiz is removed when one of its source documents is deleted.
